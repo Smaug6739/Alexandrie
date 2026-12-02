@@ -20,7 +20,7 @@
             <div class="email">{{ userStore.user.email }}</div>
           </NuxtLink>
           <div class="icons">
-            <NuxtLink to="/dashboard/docs/new" class="nav-item" @click="onClick">
+            <NuxtLink :to="{ path: '/dashboard/docs/new', query: { parent_id: workspaceId ?? 'root' } }" class="nav-item" @click="onClick">
               <Icon name="add_file" />
               <p class="hint-tooltip">{{ t('components.sidebar.newDoc') }}</p>
             </NuxtLink>
@@ -74,7 +74,7 @@ const userStore = useUserStore();
 const { t } = useI18nT();
 
 const nodesTree = useNodesTree();
-const { isOpened, hasSidebar, filtered } = useSidebar();
+const { isOpened, hasSidebar, filtered, workspaceId } = useSidebar();
 const { isMobile } = useDevice();
 const modals = useModal();
 
