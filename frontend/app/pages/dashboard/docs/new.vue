@@ -18,13 +18,25 @@ const pendingNode = await localForage.getItem<Node>('pendingNode');
 
 let saved = false;
 
-const defaultParent = computed(() => (route.query.parent_id as string) || sidebar.workspaceId.value || undefined);
+const defaultParent = computed(() => {
+  const requestedParent = route.query.parent_id;
+  const parent = (typeof requestedParent === 'string' ? requestedParent : undefined) || sidebar.workspaceId.value;
+  return parent === 'root' || parent === 'shared' ? undefined : parent;
+});
+
 const document: Ref<Partial<Node>> = ref({
   accessibility: 1,
   role: 3,
   ...pendingNode,
-  parent_id: ['root', 'shared'].includes(defaultParent.value || '') ? undefined : defaultParent.value,
+  parent_id: defaultParent.value,
 });
+
+watch(
+  () => route.query.parent_id,
+  () => {
+    document.value.parent_id = defaultParent.value;
+  },
+);
 
 function save(doc: Partial<Node>) {
   store
