@@ -94,6 +94,10 @@ docker compose up -d
 
 Open <http://localhost:8200> to create your primary owner account.
 
+You can also deploy it on your own server with Appdonia:
+
+[![Deploy on Appdonia](https://appdonia.com/images/badges/deploy-on-appdonia.svg)](https://appdonia.com/self-host/alexandrie)
+
 For advanced local development guidelines and technical architecture details, please refer to [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ---
