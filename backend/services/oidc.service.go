@@ -243,12 +243,22 @@ func claimsFromToken(rawToken string) (*oidc.UserInfo, error) {
 		return nil, errors.New("token response did not contain a token")
 	}
 
-	claims, err := oidc.DecodeTokenPayload(rawToken)
+	parts := strings.Split(rawToken, ".")
+	if len(parts) < 2 {
+		return nil, errors.New("token is not a JWT")
+	}
+
+	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
 	if err != nil {
 		return nil, fmt.Errorf("failed to decode token: %w", err)
 	}
 
-	return oidc.ClaimsToUserInfo(claims)
+	var userInfo oidc.UserInfo
+	if err := json.Unmarshal(payload, &userInfo); err != nil {
+		return nil, fmt.Errorf("failed to decode token claims: %w", err)
+	}
+
+	return &userInfo, nil
 }
 
 // mergeUserInfo returns the claims of primary completed with the claims only present in
@@ -327,17 +337,12 @@ func (s *oidcService) getUserInfo(provider *oidc.Provider, accessToken string) (
 		return nil, fmt.Errorf("userinfo endpoint returned status %d: %s", resp.StatusCode, string(body))
 	}
 
-	var claims map[string]any
-	if err := json.NewDecoder(resp.Body).Decode(&claims); err != nil {
+	var userInfo oidc.UserInfo
+	if err := json.NewDecoder(resp.Body).Decode(&userInfo); err != nil {
 		return nil, fmt.Errorf("failed to decode user info: %w", err)
 	}
 
-	userInfo, err := oidc.ClaimsToUserInfo(claims)
-	if err != nil {
-		return nil, fmt.Errorf("failed to decode user info: %w", err)
-	}
-
-	return userInfo, nil
+	return &userInfo, nil
 }
 
 func (s *oidcService) LoginOrCreate(providerName string, userInfo *oidc.UserInfo, ip, userAgent string) (*models.User, *models.Session, bool, error) {
