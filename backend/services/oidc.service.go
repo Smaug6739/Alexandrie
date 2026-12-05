@@ -3,6 +3,7 @@ package services
 import (
 	"alexandrie/models"
 	"alexandrie/oidc"
+	"alexandrie/pkg/logger"
 	"alexandrie/pkg/snowflake"
 	"alexandrie/repositories"
 	"alexandrie/types"
@@ -136,6 +137,12 @@ func (s *oidcService) GenerateAuthURL(providerName, redirectURI string, linkUser
 	params.Set("scope", strings.Join(provider.Scopes, " "))
 	params.Set("redirect_uri", redirectURI)
 	params.Set("state", state)
+	// Optional: identifies the resource (relying party) the access token is issued for.
+	// AD FS then puts that relying party's claims in the access token instead of the
+	// defaults of urn:microsoft:userinfo.
+	if provider.Resource != "" {
+		params.Set("resource", provider.Resource)
+	}
 	authURL.RawQuery = params.Encode()
 
 	return authURL.String(), state, nil
@@ -170,12 +177,95 @@ func (s *oidcService) ExchangeCodeForUser(providerName, code, redirectURI string
 		return nil, fmt.Errorf("failed to exchange code: %w", err)
 	}
 
-	userInfo, err := s.getUserInfo(provider, tokenResp.AccessToken)
-	if err != nil {
-		return nil, fmt.Errorf("failed to get user info: %w", err)
+	// See resolveUserInfo: providers such as AD FS expose the profile claims in the tokens
+	// they issue, not in their userinfo response.
+	return s.resolveUserInfo(provider, tokenResp)
+}
+
+// resolveUserInfo builds the claims used to identify and provision the user.
+//
+// The UserInfo endpoint is queried first, because it is where most providers expose the
+// profile claims and because its subject claim is the one accounts have always been
+// linked on.
+//
+// The tokens returned by the token endpoint are used as further claim sources, since some
+// providers never expose the profile through UserInfo: AD FS only serves its userinfo
+// endpoint for its built-in urn:microsoft:userinfo relying party (answering MSIS9921
+// otherwise, or with a bare subject claim), and a token only carries the claims of the
+// relying party it was issued for. The ID token is the primary source and the access token
+// completes whatever is still missing, which is how the claims of a resource requested
+// with OIDC_n_RESOURCE reach the user profile.
+func (s *oidcService) resolveUserInfo(provider *oidc.Provider, tokenResp *oidc.TokenResponse) (*oidc.UserInfo, error) {
+	endpointInfo, endpointErr := s.getUserInfo(provider, tokenResp.AccessToken)
+	if endpointErr == nil && endpointInfo.Sub == "" {
+		// Without a subject the response cannot identify anyone on its own.
+		endpointInfo = nil
+		endpointErr = errors.New("userinfo response did not contain a subject claim")
+	}
+
+	idTokenInfo, idTokenErr := claimsFromToken(tokenResp.IDToken)
+
+	var userInfo *oidc.UserInfo
+	switch {
+	case idTokenInfo != nil && endpointInfo != nil:
+		userInfo = mergeUserInfo(idTokenInfo, endpointInfo)
+		// Link on the subject reported by the UserInfo endpoint, which is the one
+		// previous logins used.
+		userInfo.Sub = endpointInfo.Sub
+	case idTokenInfo != nil:
+		userInfo = idTokenInfo
+	case endpointInfo != nil:
+		userInfo = endpointInfo
+	default:
+		return nil, fmt.Errorf("failed to get user info: %v; id_token claims failed: %w", endpointErr, idTokenErr)
+	}
+
+	// Claims of the access token complete the profile. mergeUserInfo never copies the
+	// subject, so an account can never be re-keyed by this source.
+	if accessTokenInfo, err := claimsFromToken(tokenResp.AccessToken); err == nil {
+		userInfo = mergeUserInfo(userInfo, accessTokenInfo)
+	}
+
+	if userInfo.Sub == "" {
+		return nil, errors.New("no subject claim found in the userinfo response or the id_token")
 	}
 
 	return userInfo, nil
+}
+
+// claimsFromToken decodes the claims of a token issued by the token endpoint.
+//
+// The token was received over TLS, in the response to a request authenticated with the
+// client credentials, so it is as trustworthy as those credentials: its signature is not
+// verified again here.
+func claimsFromToken(rawToken string) (*oidc.UserInfo, error) {
+	if strings.TrimSpace(rawToken) == "" {
+		return nil, errors.New("token response did not contain a token")
+	}
+
+	claims, err := oidc.DecodeTokenPayload(rawToken)
+	if err != nil {
+		return nil, fmt.Errorf("failed to decode token: %w", err)
+	}
+
+	return oidc.ClaimsToUserInfo(claims)
+}
+
+// mergeUserInfo returns the claims of primary completed with the claims only present in
+// secondary; the primary source wins when both define a value.
+func mergeUserInfo(primary, secondary *oidc.UserInfo) *oidc.UserInfo {
+	primary.Email = firstString(primary.Email, secondary.Email)
+	primary.PreferredUsername = firstString(primary.PreferredUsername, secondary.PreferredUsername)
+	primary.Name = firstString(primary.Name, secondary.Name)
+	primary.GivenName = firstString(primary.GivenName, secondary.GivenName)
+	primary.FamilyName = firstString(primary.FamilyName, secondary.FamilyName)
+	primary.Picture = firstString(primary.Picture, secondary.Picture)
+	primary.UPN = firstString(primary.UPN, secondary.UPN)
+	primary.UniqueName = firstString(primary.UniqueName, secondary.UniqueName)
+	if primary.EmailVerified == nil {
+		primary.EmailVerified = secondary.EmailVerified
+	}
+	return primary
 }
 
 func (s *oidcService) exchangeCode(provider *oidc.Provider, code, redirectURI string) (*oidc.TokenResponse, error) {
@@ -237,12 +327,17 @@ func (s *oidcService) getUserInfo(provider *oidc.Provider, accessToken string) (
 		return nil, fmt.Errorf("userinfo endpoint returned status %d: %s", resp.StatusCode, string(body))
 	}
 
-	var userInfo oidc.UserInfo
-	if err := json.NewDecoder(resp.Body).Decode(&userInfo); err != nil {
+	var claims map[string]any
+	if err := json.NewDecoder(resp.Body).Decode(&claims); err != nil {
 		return nil, fmt.Errorf("failed to decode user info: %w", err)
 	}
 
-	return &userInfo, nil
+	userInfo, err := oidc.ClaimsToUserInfo(claims)
+	if err != nil {
+		return nil, fmt.Errorf("failed to decode user info: %w", err)
+	}
+
+	return userInfo, nil
 }
 
 func (s *oidcService) LoginOrCreate(providerName string, userInfo *oidc.UserInfo, ip, userAgent string) (*models.User, *models.Session, bool, error) {
@@ -259,6 +354,11 @@ func (s *oidcService) LoginOrCreate(providerName string, userInfo *oidc.UserInfo
 		if err != nil || user == nil {
 			return nil, nil, false, errors.New("linked user not found")
 		}
+
+		// Accounts created before the provider exposed profile claims (or before a
+		// claim rule matched anything) would stay empty forever otherwise, so fill
+		// the blanks on every login. Locally edited values are left untouched.
+		s.backfillProfileFromClaims(user, userInfo)
 
 		session, err := s.createSession(user, ip, userAgent)
 		if err != nil {
@@ -285,6 +385,44 @@ func (s *oidcService) LoginOrCreate(providerName string, userInfo *oidc.UserInfo
 	}
 
 	return user, session, true, nil
+}
+
+// backfillProfileFromClaims copies provider claims into the profile fields that are
+// still empty. Values already stored are never overwritten, so locally edited profiles
+// are preserved while accounts provisioned without claims eventually get their name and
+// email from the identity provider.
+func (s *oidcService) backfillProfileFromClaims(user *models.User, userInfo *oidc.UserInfo) {
+	changed := false
+
+	if isBlankString(user.Firstname) && !isBlankString(userInfo.GivenName) {
+		user.Firstname = userInfo.GivenName
+		changed = true
+	}
+	if isBlankString(user.Lastname) && !isBlankString(userInfo.FamilyName) {
+		user.Lastname = userInfo.FamilyName
+		changed = true
+	}
+	if isBlankString(user.Email) && !isBlankString(userInfo.Email) {
+		user.Email = userInfo.Email
+		changed = true
+	}
+	if isBlankString(user.Avatar) {
+		if avatar := avatarFromPicture(userInfo.Picture); avatar != nil {
+			user.Avatar = avatar
+			changed = true
+		}
+	}
+
+	if !changed {
+		return
+	}
+
+	user.UpdatedTimestamp = time.Now().UnixMilli()
+	if err := s.userRepo.UpdateProfile(user.Id, user); err != nil {
+		// A failure here must not block the login: the account is already linked and
+		// authenticating, only its profile stays incomplete.
+		logger.Warn("OIDC", fmt.Sprintf("Failed to fill profile of user %d from provider claims: %v", user.Id, err))
+	}
 }
 
 func (s *oidcService) createSession(user *models.User, ip, userAgent string) (*models.Session, error) {
@@ -330,7 +468,10 @@ func avatarFromPicture(picture *string) *string {
 func (s *oidcService) createUserFromOIDC(userInfo *oidc.UserInfo) (*models.User, error) {
 
 	userID := s.snowflake.Generate()
-	username := s.userService.GenerateUniqueUsername(userInfo.PreferredUsername, userID)
+	// AD FS usually exposes the account name through the upn (or unique_name) claim
+	// instead of the standard preferred_username claim, so all of them are considered.
+	username := s.userService.GenerateUniqueUsername(
+		firstString(userInfo.PreferredUsername, userInfo.UPN, userInfo.UniqueName), userID)
 	now := time.Now().UnixMilli()
 	user := &models.User{
 		Id:               userID,
@@ -411,4 +552,20 @@ func (s *oidcService) UnlinkProvider(userID types.Snowflake, providerName string
 
 func (s *oidcService) GetUserProviders(userID types.Snowflake) ([]*models.UserOIDCProvider, error) {
 	return s.oidcRepo.GetByUserID(userID)
+}
+
+// firstString returns the first non-blank pointer, which lets claims with different
+// names (preferred_username, upn, unique_name, ...) be used in order of preference.
+func firstString(values ...*string) *string {
+	for _, value := range values {
+		if !isBlankString(value) {
+			return value
+		}
+	}
+	return nil
+}
+
+// isBlankString reports whether a claim or profile value is missing or only whitespace.
+func isBlankString(value *string) bool {
+	return value == nil || strings.TrimSpace(*value) == ""
 }
