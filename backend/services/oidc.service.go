@@ -184,17 +184,16 @@ func (s *oidcService) ExchangeCodeForUser(providerName, code, redirectURI string
 
 // resolveUserInfo builds the claims used to identify and provision the user.
 //
-// The UserInfo endpoint is queried first, because it is where most providers expose the
-// profile claims and because its subject claim is the one accounts have always been
-// linked on.
+// The UserInfo endpoint is queried first and keeps precedence, so providers that already
+// expose the profile there behave exactly as before.
 //
-// The tokens returned by the token endpoint are used as further claim sources, since some
-// providers never expose the profile through UserInfo: AD FS only serves its userinfo
+// The tokens returned by the token endpoint are then used to complete the claims, since
+// some providers never expose the profile through UserInfo: AD FS only serves its userinfo
 // endpoint for its built-in urn:microsoft:userinfo relying party (answering MSIS9921
 // otherwise, or with a bare subject claim), and a token only carries the claims of the
-// relying party it was issued for. The ID token is the primary source and the access token
-// completes whatever is still missing, which is how the claims of a resource requested
-// with OIDC_n_RESOURCE reach the user profile.
+// relying party it was issued for. The ID token fills what the UserInfo response does not
+// provide, and the access token completes the rest, which is how the claims of a resource
+// requested with OIDC_n_RESOURCE reach the user profile.
 func (s *oidcService) resolveUserInfo(provider *oidc.Provider, tokenResp *oidc.TokenResponse) (*oidc.UserInfo, error) {
 	endpointInfo, endpointErr := s.getUserInfo(provider, tokenResp.AccessToken)
 	if endpointErr == nil && endpointInfo.Sub == "" {
@@ -208,10 +207,9 @@ func (s *oidcService) resolveUserInfo(provider *oidc.Provider, tokenResp *oidc.T
 	var userInfo *oidc.UserInfo
 	switch {
 	case idTokenInfo != nil && endpointInfo != nil:
-		userInfo = mergeUserInfo(idTokenInfo, endpointInfo)
-		// Link on the subject reported by the UserInfo endpoint, which is the one
-		// previous logins used.
-		userInfo.Sub = endpointInfo.Sub
+		// UserInfo keeps precedence, including its subject, so accounts linked by
+		// previous logins keep resolving.
+		userInfo = mergeUserInfo(endpointInfo, idTokenInfo)
 	case idTokenInfo != nil:
 		userInfo = idTokenInfo
 	case endpointInfo != nil:
