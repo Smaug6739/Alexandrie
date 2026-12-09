@@ -43,6 +43,7 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 tar -xzf "$ARCHIVE" -C "$TMP_DIR"
 [ -f "$TMP_DIR/.output/server/index.mjs" ] || die "the archive has no .output/server/index.mjs — extraction failed"
 [ -f "$TMP_DIR/.output/CUSTOM_BUILD" ] || die "the archive has no CUSTOM_BUILD marker — wrong bundle?"
+EXPECTED_MARKER="$(cat "$TMP_DIR/.output/CUSTOM_BUILD")"
 
 mkdir -p "$TARGET_DIR"
 if [ -d "$OUTPUT_DIR" ]; then
@@ -73,20 +74,25 @@ ok "docker-compose.override.yml written"
 
 say "5/6 Restarting frontend"
 cd "$APP_DIR"
-docker compose up -d frontend
+# --force-recreate is required: a bind mount pins the inode of the mounted
+# directory, while apply.sh renames the old build to output-backup-*. Without
+# recreating the container, compose sees an unchanged config and the container
+# keeps serving the old files.
+docker compose up -d --force-recreate frontend
 
 say "6/6 Verifying"
-CONTAINER_OK=0
+GOT_MARKER=""
 for _ in $(seq 1 30); do
-  if docker compose exec -T frontend sh -c 'test -f /app/.output/CUSTOM_BUILD' >/dev/null 2>&1; then
-    CONTAINER_OK=1
-    break
-  fi
+  GOT_MARKER="$(docker compose exec -T frontend cat /app/.output/CUSTOM_BUILD 2>/dev/null || true)"
+  [ "$GOT_MARKER" = "$EXPECTED_MARKER" ] && break
   sleep 1
 done
-[ "$CONTAINER_OK" = 1 ] || die "the container does not see the patched frontend. Logs: cd $APP_DIR && docker compose logs --tail=80 frontend"
+if [ "$GOT_MARKER" != "$EXPECTED_MARKER" ]; then
+  printf '      container reports:\n%s\n' "${GOT_MARKER:-<empty>}"
+  die "the container serves a different build. Logs: cd $APP_DIR && docker compose logs --tail=80 frontend"
+fi
 ok "the container runs the patched frontend:"
-docker compose exec -T frontend cat /app/.output/CUSTOM_BUILD | sed 's/^/      /'
+printf '%s\n' "$GOT_MARKER" | sed 's/^/      /'
 
 HTTP_OK=0
 for _ in $(seq 1 30); do

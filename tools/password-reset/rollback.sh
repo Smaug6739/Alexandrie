@@ -31,7 +31,8 @@ fi
 
 say "2/3 Restarting frontend"
 cd "$APP_DIR"
-docker compose up -d frontend
+# --force-recreate guarantees the patch bind mount is detached.
+docker compose up -d --force-recreate frontend
 
 say "3/3 Verifying"
 BACK_OK=0

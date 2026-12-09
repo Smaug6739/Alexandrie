@@ -95,8 +95,19 @@ sudo ./apply.sh                 # APP_DIR=/srv/alexandrie for a non-default stac
 
 `apply.sh` unpacks the frontend to `/opt/alexandrie/frontend-custom/.output`,
 writes `docker-compose.override.yml` with a read-only bind mount over
-`/app/.output`, restarts only the `frontend` service and verifies that the
-container sees the marker and answers with HTTP 200.
+`/app/.output`, recreates the `frontend` service (`up -d --force-recreate`) and
+verifies that the container reports the same build marker as the archive and
+answers with HTTP 200.
+
+The recreate is not optional: a bind mount pins the inode of the mounted
+directory, while the previous build is renamed to `output-backup-*`. Without
+recreating the container, Compose sees an unchanged config and the container
+keeps serving the old files — the marker check would then fail. If you run an
+older copy of `apply.sh`, fix it with:
+
+```bash
+cd /opt/alexandrie && docker compose up -d --force-recreate frontend
+```
 
 Why a mount instead of a rebuilt image: it needs no registry, no buildx and no
 internet, applies in seconds and rolls back in seconds.
