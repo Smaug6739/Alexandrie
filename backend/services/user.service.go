@@ -32,7 +32,7 @@ type UserService interface {
 	GetUserByUsername(username string) (*models.User, error)
 	SearchPublicUsers(query string) ([]*models.User, error)
 	CreateUser(username string, firstname, lastname, avatar, email string, user_type int, password string, totp_forced bool) (*models.User, error)
-	UpdateUser(ctx context.Context, id types.Snowflake, firstname, lastname, avatar, email *string, user_type int, totp_forced bool) (*models.User, error)
+	UpdateUser(ctx context.Context, id types.Snowflake, username string, firstname, lastname, avatar, email *string, user_type int, totp_forced bool) (*models.User, error)
 	UpdatePassword(ctx context.Context, id types.Snowflake, currentPassword string, newPassword string) error
 	DeleteUser(ctx context.Context, id types.Snowflake, minioService MinioService) error
 	GenerateUniqueUsername(givenName *string, userID types.Snowflake) string
@@ -216,7 +216,7 @@ func signSetToken(userId types.Snowflake) string {
 	return tokenString
 }
 
-func (s *userService) UpdateUser(ctx context.Context, id types.Snowflake, firstname, lastname, avatar, email *string, user_type int, totp_forced bool) (*models.User, error) {
+func (s *userService) UpdateUser(ctx context.Context, id types.Snowflake, username string, firstname, lastname, avatar, email *string, user_type int, totp_forced bool) (*models.User, error) {
 	actor, err := actorFromContext(ctx)
 	if err != nil {
 		return nil, err
@@ -239,9 +239,28 @@ func (s *userService) UpdateUser(ctx context.Context, id types.Snowflake, firstn
 		totp_forced = dbUser.TOTPForced // Non-admins cannot change TOTP forced status
 	}
 
+	// Username is editable, but it must stay unique. An empty value means
+	// "keep the current username" (older clients do not send the field).
+	newUsername := strings.TrimSpace(username)
+	if newUsername == "" {
+		newUsername = dbUser.Username
+	}
+	if len(newUsername) < 5 || len(newUsername) > 30 {
+		return nil, errors.New("username must be between 5 and 30 characters")
+	}
+	if newUsername != dbUser.Username {
+		exists, err := s.userRepo.CheckUsernameExists(newUsername)
+		if err != nil {
+			return nil, err
+		}
+		if exists {
+			return nil, errors.New("username already exists")
+		}
+	}
+
 	user := &models.User{
 		Id:               id,
-		Username:         dbUser.Username,
+		Username:         newUsername,
 		Firstname:        utils.IfNotNilPointer(firstname, dbUser.Firstname),
 		Lastname:         utils.IfNotNilPointer(lastname, dbUser.Lastname),
 		Type:             user_type,

@@ -153,7 +153,7 @@ func (ctr *Controller) UpdateUser(c *gin.Context) (int, any) {
 		return http.StatusBadRequest, err
 	}
 
-	updatedUser, err := ctr.app.Services.User.UpdateUser(c.Request.Context(), targetUserId, user.Firstname, user.Lastname, user.Avatar, user.Email, user.Type, user.TOTPForced)
+	updatedUser, err := ctr.app.Services.User.UpdateUser(c.Request.Context(), targetUserId, user.Username, user.Firstname, user.Lastname, user.Avatar, user.Email, user.Type, user.TOTPForced)
 	if err != nil {
 		return statusFromAccessError(err), err
 	}

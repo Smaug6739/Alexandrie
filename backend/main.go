@@ -17,6 +17,7 @@ var configData []byte
 
 func main() {
 	logger.Info("app", "Initializing Alexandrie backend...")
+	logger.Info("app", "custom-build=admin-users-patch (username editing, user deletion)")
 
 	loadEnv()
 

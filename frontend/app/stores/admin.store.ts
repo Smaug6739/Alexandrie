@@ -53,6 +53,18 @@ export const useAdminStore = defineStore('admin', {
       } else throw request.message;
     },
     /**
+     * Deletes a user together with their documents, files and settings.
+     * Irreversible: the backend removes the S3 objects and the row (nodes cascade).
+     */
+    async remove(userId: string): Promise<boolean> {
+      const request = await makeRequest(`users/${userId}`, 'DELETE', {});
+      if (request.status === 'success') {
+        if (this.users) this.users = this.users.filter(user => user.id !== userId);
+        return true;
+      }
+      throw request.message;
+    },
+    /**
      * Reset another user's password (app administrators only).
      * The backend does not require the current password when an admin targets someone else.
      */
