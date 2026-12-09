@@ -22,6 +22,7 @@ type ServiceManager struct {
 	Minio        MinioService
 	Resource     ResourceService
 	Backup       BackupService
+	Export       ExportService
 	OIDC         OIDCService
 	UserSettings UserSettingsService
 	initialized  bool
@@ -50,6 +51,7 @@ func (sm *ServiceManager) initializeServices(repos *repositories.RepositoryManag
 	sm.Session = NewSessionService(repos.Session)
 	sm.Resource = NewResourceService(repos.Node, snowflake, minioClient, resourceConfig, sm.Access)
 	sm.Backup = NewBackupService(repos.Node, repos.UserSettings)
+	sm.Export = NewExportService(repos.Node)
 	sm.OIDC = NewOIDCService(repos.OIDCProvider, repos.User, sm.User, repos.Session, repos.Log, snowflake)
 	sm.UserSettings = NewUserSettingsService(repos.UserSettings)
 	return nil

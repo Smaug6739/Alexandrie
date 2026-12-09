@@ -36,6 +36,7 @@ func InitRouter(app *app.App) *gin.Engine {
 	routes.Auth(app, mainGroup)
 	routes.Uploads(app, mainGroup)
 	routes.Backup(app, mainGroup)
+	routes.Export(app, mainGroup)
 	routes.Nodes(app, mainGroup)
 	routes.Stats(app, mainGroup)
 	return router

@@ -28,3 +28,13 @@ func Backup(app *app.App, router *gin.RouterGroup) {
 	backup.GET("/:jobId", utils.WP(backupCtrl.GetBackupStatus))
 	backup.DELETE("/:jobId", utils.WP(backupCtrl.CancelBackup))
 }
+
+func Export(app *app.App, router *gin.RouterGroup) {
+	export := router.Group("/export")
+	exportCtrl := controllers.NewExportController(app)
+
+	export.Use(middlewares.Auth())
+	export.POST("", utils.WP(exportCtrl.CreateExport))
+	export.GET("/:jobId", utils.WP(exportCtrl.GetExportStatus))
+	export.DELETE("/:jobId", utils.WP(exportCtrl.CancelExport))
+}
