@@ -52,6 +52,15 @@ export const useAdminStore = defineStore('admin', {
         return request.result;
       } else throw request.message;
     },
+    /**
+     * Reset another user's password (app administrators only).
+     * The backend does not require the current password when an admin targets someone else.
+     */
+    async resetPassword(userId: string, password: string): Promise<boolean> {
+      const request = await makeRequest(`users/${userId}/password`, 'PATCH', { password });
+      if (request.status === 'success') return true;
+      throw request.message;
+    },
     async fetchUserDocuments(userId: string): Promise<Node[] | undefined> {
       const cachedUser = this.users?.find(user => user.id === userId);
       if (cachedUser && cachedUser.nodes) return cachedUser.nodes;

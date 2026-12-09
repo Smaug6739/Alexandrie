@@ -53,6 +53,7 @@
       <div class="actions-row">
         <AppButton type="success" @click="saveChanges">Save Changes</AppButton>
         <AppButton type="primary" @click="router.push(`/dashboard/admin/users/${user.id}/documents`)">View nodes</AppButton>
+        <AppButton type="secondary" @click="openPasswordReset"><Icon name="reset" /> Reset password</AppButton>
       </div>
     </div>
     <div v-else>No user found.</div>
@@ -61,6 +62,7 @@
 
 <script setup lang="ts">
 import type { User } from '~/stores';
+import PasswordReset from '../../_modals/PasswordReset.vue';
 
 definePageMeta({ breadcrumb: 'User Details' });
 
@@ -68,10 +70,21 @@ const store = useAdminStore();
 
 const route = useRoute();
 const router = useRouter();
+const modals = useModal();
 const { avatarURL } = useApi();
 const { numericDate } = useDateFormatters();
 
 const user = ref<User | undefined>(undefined);
+
+function openPasswordReset() {
+  if (!user.value) return;
+  modals.add(
+    new Modal(shallowRef(PasswordReset), {
+      size: 'small',
+      props: { user: { id: user.value.id, username: user.value.username, email: user.value.email } },
+    }),
+  );
+}
 
 watchEffect(async () => {
   user.value = await store.fetchById(route.params.id as string);
