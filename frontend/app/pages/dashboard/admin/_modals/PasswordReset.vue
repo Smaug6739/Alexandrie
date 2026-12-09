@@ -56,6 +56,8 @@
 </template>
 
 <script setup lang="ts">
+import { copyText, generatePassword } from '~/helpers/password';
+
 const props = defineProps<{
   user: { id: string; username: string; email?: string | null };
 }>();
@@ -76,34 +78,6 @@ const MIN_LENGTH = 8;
 const MAX_LENGTH = 72; // bcrypt ignores everything past 72 bytes
 
 const canSubmit = computed(() => !loading.value && password.value.length >= MIN_LENGTH && password.value.length <= MAX_LENGTH);
-
-const UPPERCASE = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-const LOWERCASE = 'abcdefghijkmnopqrstuvwxyz';
-const DIGITS = '23456789';
-const SYMBOLS = '!#%+-_=?@';
-const ALL_CHARS = UPPERCASE + LOWERCASE + DIGITS + SYMBOLS;
-
-/** Cryptographically strong random integer in [0, max). */
-function randomInt(max: number): number {
-  const buffer = new Uint32Array(1);
-  crypto.getRandomValues(buffer);
-  return buffer[0]! % max;
-}
-
-function pick(alphabet: string): string {
-  return alphabet[randomInt(alphabet.length)]!;
-}
-
-/** Builds a 16-character password that always contains every character class. */
-function generatePassword(): string {
-  const chars = [pick(UPPERCASE), pick(LOWERCASE), pick(DIGITS), pick(SYMBOLS)];
-  while (chars.length < 16) chars.push(pick(ALL_CHARS));
-  for (let i = chars.length - 1; i > 0; i -= 1) {
-    const j = randomInt(i + 1);
-    [chars[i], chars[j]] = [chars[j]!, chars[i]!];
-  }
-  return chars.join('');
-}
 
 function generate() {
   password.value = generatePassword();
@@ -141,24 +115,10 @@ function selectAll(event: Event) {
 
 async function copy() {
   if (!password.value) return;
-  try {
-    // navigator.clipboard is unavailable on plain HTTP origins, hence the fallback.
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(password.value);
-    } else {
-      const textarea = document.createElement('textarea');
-      textarea.value = password.value;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-    }
+  if (await copyText(password.value)) {
     copied.value = true;
     setTimeout(() => (copied.value = false), 2000);
-  } catch {
+  } else {
     error.value = 'Could not copy automatically — select the password and press Ctrl+C.';
   }
 }

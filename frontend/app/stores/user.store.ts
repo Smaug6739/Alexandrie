@@ -92,8 +92,10 @@ export const useUserStore = defineStore('user', {
         try {
           await new Promise(resolve => setTimeout(resolve, 75));
           const request = await makeRequest('users', 'POST', user);
-          if (request.status === 'success') job.created.push((request.result as User).id);
-          else throw request.message;
+          if (request.status === 'success') {
+            job.created.push((request.result as User).id);
+            job.createdUsers = [...(job.createdUsers || []), user.username];
+          } else throw request.message;
         } catch (e) {
           job.failures++;
           job.error_message += `Failed to register user ${user.username}: ${e}<br>`;
