@@ -6,6 +6,7 @@ export interface ImportJob<T = DB_Node, O = ImportOptions> {
   status: 'pending' | 'in_progress' | 'completed' | 'failed';
   toCreate: T[];
   created: string[];
+  createdUsers?: string[];
   toUpdate: T[];
   updated: string[];
   failures: number;
