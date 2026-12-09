@@ -37,6 +37,7 @@ import DocumentsView from './_views/documents.vue';
 import EditorView from './_views/editor.vue';
 import SecurityView from './_views/security.vue';
 import BackupView from './_views/backups.vue';
+import ExportView from './_views/exports.vue';
 import ShortcutsView from './_views/shortcuts.vue';
 import SnippetsView from './_views/snippets.vue';
 import MarkdownView from './_views/markdown.vue';
@@ -71,6 +72,7 @@ const pages = {
   editor: EditorView,
   security: SecurityView,
   backup: BackupView,
+  export: ExportView,
   shortcuts: ShortcutsView,
   snippets: SnippetsView,
   markdown: MarkdownView,
@@ -124,6 +126,7 @@ const navSections = computed<NavSection[]>(() => [
     items: [
       { key: 'snippets', label: t('settings.pages.snippets'), icon: 'snippets' },
       { key: 'backup', label: t('settings.pages.backup'), icon: 'backup' },
+      { key: 'export', label: t('settings.pages.export'), icon: 'markdown' },
       { key: 'advanced', label: t('settings.pages.advanced'), icon: 'build' },
       { key: 'teams', label: t('settings.pages.teams'), icon: 'users' },
     ],
