@@ -211,8 +211,9 @@ var (
 // endpoint for its built-in urn:microsoft:userinfo relying party (answering MSIS9921
 // otherwise, or with a bare subject claim), and a token only carries the claims of the
 // relying party it was issued for. The ID token fills what the UserInfo response does not
-// provide, and the access token completes the rest, which is how the claims of a resource
-// requested with OIDC_n_RESOURCE reach the user profile.
+// provide. The access token is read only for providers configured with a resource
+// (OIDC_n_RESOURCE): OAuth 2.0 access tokens are opaque to the client by design, and it is
+// that option which makes AD FS issue one whose payload carries the relying party's claims.
 //
 // The subject, the key accounts are linked on, is only taken from a source that is stable
 // for the provider: the UserInfo subject wins whenever the endpoint answers with one, and
@@ -253,10 +254,16 @@ func (s *oidcService) resolveUserInfo(provider *oidc.Provider, tokenResp *oidc.T
 		return nil, fmt.Errorf("failed to get user info: %v; id_token claims failed: %w", endpointErr, idTokenErr)
 	}
 
-	// Claims of the access token complete the profile. mergeUserInfo never copies the
-	// subject, so an account can never be re-keyed by this source.
-	if accessTokenInfo, err := claimsFromToken(tokenResp.AccessToken); err == nil {
-		userInfo = mergeUserInfo(userInfo, accessTokenInfo)
+	// The access token is read only for providers configured with a resource. OAuth 2.0
+	// leaves the content of access tokens to the provider: they are opaque to the client,
+	// and their claims are addressed to the resource server named by their audience.
+	// Turning them into a claim source is an AD FS behaviour enabled by OIDC_n_RESOURCE,
+	// which selects the relying party whose claim rules are put into the token. The
+	// subject is still never copied, so an account can never be re-keyed by this source.
+	if provider.Resource != "" {
+		if accessTokenInfo, err := claimsFromToken(tokenResp.AccessToken); err == nil {
+			userInfo = mergeUserInfo(userInfo, accessTokenInfo)
+		}
 	}
 
 	if userInfo.Sub == "" {
@@ -267,6 +274,10 @@ func (s *oidcService) resolveUserInfo(provider *oidc.Provider, tokenResp *oidc.T
 }
 
 // claimsFromToken decodes the claims of a token issued by the token endpoint.
+//
+// It is called for the ID token, which is a JWT by definition, and for the access token of
+// a provider configured with a resource (see resolveUserInfo): no other access token is
+// ever read, since OAuth 2.0 leaves their content to the provider.
 //
 // The token was received over TLS, in the response to a request authenticated with the
 // client credentials, so it is as trustworthy as those credentials: its signature is not
