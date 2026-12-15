@@ -17,6 +17,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -210,10 +211,11 @@ var (
 // some providers never expose the profile through UserInfo: AD FS only serves its userinfo
 // endpoint for its built-in urn:microsoft:userinfo relying party (answering MSIS9921
 // otherwise, or with a bare subject claim), and a token only carries the claims of the
-// relying party it was issued for. The ID token fills what the UserInfo response does not
-// provide. The access token is read only for providers configured with a resource
-// (OIDC_n_RESOURCE): OAuth 2.0 access tokens are opaque to the client by design, and it is
-// that option which makes AD FS issue one whose payload carries the relying party's claims.
+// relying party it was issued for. The ID token, once its issuer, audience and expiry are
+// validated, fills what the UserInfo response does not provide. The access token is read
+// only for providers configured with a resource (OIDC_n_RESOURCE): OAuth 2.0 access tokens
+// are opaque to the client by design, and it is that option which makes AD FS issue one
+// whose payload carries the relying party's claims.
 //
 // The subject, the key accounts are linked on, is only taken from a source that is stable
 // for the provider: the UserInfo subject wins whenever the endpoint answers with one, and
@@ -231,7 +233,12 @@ func (s *oidcService) resolveUserInfo(provider *oidc.Provider, tokenResp *oidc.T
 		endpointErr = fmt.Errorf("%w: userinfo response did not contain a subject claim", errUserInfoUnsupported)
 	}
 
-	idTokenInfo, idTokenErr := claimsFromToken(tokenResp.IDToken)
+	idTokenInfo, idTokenErr := claimsFromIDToken(provider, tokenResp.IDToken)
+	if idTokenErr != nil && !errors.Is(idTokenErr, errNoIDToken) {
+		// The claims of an invalid id_token are never used: the authorization
+		// response itself is suspect then.
+		return nil, fmt.Errorf("invalid id_token: %w", idTokenErr)
+	}
 
 	var userInfo *oidc.UserInfo
 	switch {
@@ -273,16 +280,112 @@ func (s *oidcService) resolveUserInfo(provider *oidc.Provider, tokenResp *oidc.T
 	return userInfo, nil
 }
 
-// claimsFromToken decodes the claims of a token issued by the token endpoint.
+// errNoIDToken marks a token response without an id_token. OIDC Core requires one in the
+// authorization code flow, but some providers omit it; the userinfo response and the
+// access token claims are used then.
+var errNoIDToken = errors.New("token response did not contain an id_token")
+
+// claimAudience is the aud claim, which is either a single string or an array of strings.
+type claimAudience []string
+
+func (a *claimAudience) UnmarshalJSON(data []byte) error {
+	var single string
+	if err := json.Unmarshal(data, &single); err == nil {
+		*a = claimAudience{single}
+		return nil
+	}
+
+	var multiple []string
+	if err := json.Unmarshal(data, &multiple); err != nil {
+		return errors.New("aud is neither a string nor an array of strings")
+	}
+	*a = multiple
+	return nil
+}
+
+// idTokenClaims are the profile claims of an id_token together with the registered claims
+// that identify the token before its profile is trusted.
+type idTokenClaims struct {
+	oidc.UserInfo
+	Issuer   string        `json:"iss"`
+	Audience claimAudience `json:"aud"`
+	// NumericDate, which may carry a fraction of a second.
+	Expiry          *float64 `json:"exp"`
+	AuthorizedParty *string  `json:"azp"`
+}
+
+// claimsFromIDToken decodes an id_token and validates the registered claims that OIDC Core
+// section 3.1.3.7 requires.
 //
-// It is called for the ID token, which is a JWT by definition, and for the access token of
-// a provider configured with a resource (see resolveUserInfo): no other access token is
-// ever read, since OAuth 2.0 leaves their content to the provider.
+// The signature is not verified: the token was received over TLS, in the response to a
+// request authenticated with the client credentials, which is what section 3.1.3.7 accepts
+// in place of the signature for a token received directly from the token endpoint. The
+// issuer, audience and expiry checks are still required, and are what makes the token an
+// assertion about this client. No nonce is requested in GenerateAuthURL, so there is none
+// to compare: section 3.1.3.7 only requires the nonce check when one was sent, and the
+// single-use state parameter binds the callback instead.
+func claimsFromIDToken(provider *oidc.Provider, rawToken string) (*oidc.UserInfo, error) {
+	if strings.TrimSpace(rawToken) == "" {
+		return nil, errNoIDToken
+	}
+
+	payload, err := decodeTokenPayload(rawToken)
+	if err != nil {
+		return nil, err
+	}
+
+	var claims idTokenClaims
+	if err := json.Unmarshal(payload, &claims); err != nil {
+		return nil, fmt.Errorf("failed to decode id_token claims: %w", err)
+	}
+
+	// A discovery document always advertises the issuer. When it does not, there is
+	// nothing to compare against, but the token endpoint is still authenticated by TLS.
+	if provider.Issuer != "" && claims.Issuer != provider.Issuer {
+		return nil, fmt.Errorf("id_token issuer %q does not match the issuer %q advertised by the provider", claims.Issuer, provider.Issuer)
+	}
+	if !slices.Contains([]string(claims.Audience), provider.ClientID) {
+		return nil, fmt.Errorf("id_token audience does not contain the client ID %q", provider.ClientID)
+	}
+	if len(claims.Audience) > 1 && (claims.AuthorizedParty == nil || *claims.AuthorizedParty != provider.ClientID) {
+		return nil, errors.New("id_token has several audiences without naming this client as the authorized party")
+	}
+	if claims.AuthorizedParty != nil && *claims.AuthorizedParty != provider.ClientID {
+		return nil, errors.New("id_token authorized party is not this client")
+	}
+	if claims.Expiry == nil {
+		return nil, errors.New("id_token does not contain an expiry claim")
+	}
+	if float64(time.Now().Unix()) >= *claims.Expiry {
+		return nil, errors.New("id_token has expired")
+	}
+
+	return &claims.UserInfo, nil
+}
+
+// claimsFromToken decodes the claims of the access token of a provider configured with a
+// resource (see resolveUserInfo); no other access token is read, because OAuth 2.0 leaves
+// their content to the provider.
 //
 // The token was received over TLS, in the response to a request authenticated with the
 // client credentials, so it is as trustworthy as those credentials: its signature is not
 // verified again here.
 func claimsFromToken(rawToken string) (*oidc.UserInfo, error) {
+	payload, err := decodeTokenPayload(rawToken)
+	if err != nil {
+		return nil, err
+	}
+
+	var userInfo oidc.UserInfo
+	if err := json.Unmarshal(payload, &userInfo); err != nil {
+		return nil, fmt.Errorf("failed to decode token claims: %w", err)
+	}
+
+	return &userInfo, nil
+}
+
+// decodeTokenPayload returns the payload of a JWT-shaped token.
+func decodeTokenPayload(rawToken string) ([]byte, error) {
 	if strings.TrimSpace(rawToken) == "" {
 		return nil, errors.New("token response did not contain a token")
 	}
@@ -297,12 +400,7 @@ func claimsFromToken(rawToken string) (*oidc.UserInfo, error) {
 		return nil, fmt.Errorf("failed to decode token: %w", err)
 	}
 
-	var userInfo oidc.UserInfo
-	if err := json.Unmarshal(payload, &userInfo); err != nil {
-		return nil, fmt.Errorf("failed to decode token claims: %w", err)
-	}
-
-	return &userInfo, nil
+	return payload, nil
 }
 
 // mergeUserInfo returns the claims of primary completed with the claims only present in
