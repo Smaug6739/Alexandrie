@@ -182,6 +182,25 @@ func (s *oidcService) ExchangeCodeForUser(providerName, code, redirectURI string
 	return s.resolveUserInfo(provider, tokenResp)
 }
 
+// The two userinfo failure modes decide whether the ID token may stand in for the endpoint,
+// because the subjects the two sources report are not guaranteed to be the same: AD FS
+// derives the userinfo subject from the claim rules of the relying party the access token
+// was issued for, and the ID token subject from the claim rules of the client.
+var (
+	// errUserInfoUnsupported marks failures that repeat on every login: the provider
+	// advertises no userinfo endpoint, rejects the request (e.g. MSIS9921 for an access
+	// token issued for a relying party the endpoint does not serve a userinfo document
+	// for), or answers without a subject. Using the ID token subject is stable then,
+	// because it is the only subject this provider ever reports.
+	errUserInfoUnsupported = errors.New("userinfo endpoint does not serve a subject")
+	// errUserInfoTransient marks failures a retry can resolve: network errors, timeouts,
+	// rate limiting and server errors. The ID token subject is deliberately not used
+	// then. For a provider whose userinfo subject differs from its ID token subject,
+	// provisioning an account from the latter would create a duplicate next to the
+	// account that the endpoint's subject links to.
+	errUserInfoTransient = errors.New("userinfo endpoint temporarily failed")
+)
+
 // resolveUserInfo builds the claims used to identify and provision the user.
 //
 // The UserInfo endpoint is queried first and keeps precedence, so providers that already
@@ -194,12 +213,21 @@ func (s *oidcService) ExchangeCodeForUser(providerName, code, redirectURI string
 // relying party it was issued for. The ID token fills what the UserInfo response does not
 // provide, and the access token completes the rest, which is how the claims of a resource
 // requested with OIDC_n_RESOURCE reach the user profile.
+//
+// The subject, the key accounts are linked on, is only taken from a source that is stable
+// for the provider: the UserInfo subject wins whenever the endpoint answers with one, and
+// the ID token subject is used only when the endpoint demonstrably does not serve one at
+// all (errUserInfoUnsupported). A failing endpoint never switches the source, because a
+// login keyed on one subject and later logins keyed on the other would provision duplicate
+// accounts for the same user.
 func (s *oidcService) resolveUserInfo(provider *oidc.Provider, tokenResp *oidc.TokenResponse) (*oidc.UserInfo, error) {
 	endpointInfo, endpointErr := s.getUserInfo(provider, tokenResp.AccessToken)
-	if endpointErr == nil && endpointInfo.Sub == "" {
-		// Without a subject the response cannot identify anyone on its own.
+	if endpointErr == nil && strings.TrimSpace(endpointInfo.Sub) == "" {
+		// Without a subject the response cannot identify anyone on its own. The
+		// endpoint answers the same way on every login, so the ID token has to
+		// identify the user.
 		endpointInfo = nil
-		endpointErr = errors.New("userinfo response did not contain a subject claim")
+		endpointErr = fmt.Errorf("%w: userinfo response did not contain a subject claim", errUserInfoUnsupported)
 	}
 
 	idTokenInfo, idTokenErr := claimsFromToken(tokenResp.IDToken)
@@ -211,6 +239,13 @@ func (s *oidcService) resolveUserInfo(provider *oidc.Provider, tokenResp *oidc.T
 		// previous logins keep resolving.
 		userInfo = mergeUserInfo(endpointInfo, idTokenInfo)
 	case idTokenInfo != nil:
+		// The ID token can identify the user only when the endpoint does not serve a
+		// subject at all. After a failure the endpoint may report its subject on the
+		// next attempt, and that is the subject the account must be linked on. Unknown
+		// failures are treated as retryable for the same reason.
+		if !errors.Is(endpointErr, errUserInfoUnsupported) {
+			return nil, fmt.Errorf("refusing the id_token subject as the identity after a userinfo failure, retry the login: %w", endpointErr)
+		}
 		userInfo = idTokenInfo
 	case endpointInfo != nil:
 		userInfo = endpointInfo
@@ -314,33 +349,57 @@ func (s *oidcService) exchangeCode(provider *oidc.Provider, code, redirectURI st
 }
 
 func (s *oidcService) getUserInfo(provider *oidc.Provider, accessToken string) (*oidc.UserInfo, error) {
+	if provider.UserinfoEndpoint == "" {
+		return nil, errUserInfoUnsupported
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, provider.UserinfoEndpoint, nil)
 	if err != nil {
-		return nil, err
+		// A malformed endpoint is a configuration problem, not an outage.
+		return nil, fmt.Errorf("%w: invalid userinfo endpoint: %v", errUserInfoUnsupported, err)
 	}
 	req.Header.Set("Authorization", "Bearer "+accessToken)
 	req.Header.Set("Accept", "application/json")
 
 	resp, err := s.client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%w: %w", errUserInfoTransient, err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(resp.Body)
-		return nil, fmt.Errorf("userinfo endpoint returned status %d: %s", resp.StatusCode, string(body))
+		statusErr := fmt.Errorf("userinfo endpoint returned status %d: %s", resp.StatusCode, string(body))
+		if isTransientUserInfoStatus(resp.StatusCode) {
+			return nil, fmt.Errorf("%w: %w", errUserInfoTransient, statusErr)
+		}
+		return nil, fmt.Errorf("%w: %w", errUserInfoUnsupported, statusErr)
 	}
 
 	var userInfo oidc.UserInfo
 	if err := json.NewDecoder(resp.Body).Decode(&userInfo); err != nil {
-		return nil, fmt.Errorf("failed to decode user info: %w", err)
+		// A body that is not a JSON document is usually a proxy or outage page, so it
+		// is treated as retryable.
+		return nil, fmt.Errorf("%w: failed to decode user info: %v", errUserInfoTransient, err)
 	}
 
 	return &userInfo, nil
+}
+
+// isTransientUserInfoStatus reports whether a userinfo failure can succeed on a retry.
+// Protocol-level rejections, such as the 4xx answer AD FS sends when the access token
+// belongs to a relying party it does not serve a userinfo document for, are permanent for
+// the login and let the ID token identify the user.
+func isTransientUserInfoStatus(status int) bool {
+	switch status {
+	case http.StatusRequestTimeout, http.StatusTooEarly, http.StatusTooManyRequests:
+		return true
+	default:
+		return status >= 500
+	}
 }
 
 func (s *oidcService) LoginOrCreate(providerName string, userInfo *oidc.UserInfo, ip, userAgent string) (*models.User, *models.Session, bool, error) {
