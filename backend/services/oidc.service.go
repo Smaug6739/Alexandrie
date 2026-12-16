@@ -405,7 +405,10 @@ func decodeTokenPayload(rawToken string) ([]byte, error) {
 		return nil, errors.New("token is not a JWT")
 	}
 
-	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+	// JWS requires unpadded base64url (RFC 7515 section 2), but some issuers pad the
+	// segment anyway. '=' can only be padding, never data, so trimming it accepts both
+	// forms without loosening the URL-safe alphabet.
+	payload, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(parts[1], "="))
 	if err != nil {
 		return nil, fmt.Errorf("failed to decode token: %w", err)
 	}
