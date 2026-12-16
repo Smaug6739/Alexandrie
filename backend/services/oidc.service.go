@@ -273,6 +273,16 @@ func (s *oidcService) resolveUserInfo(provider *oidc.Provider, tokenResp *oidc.T
 		}
 	}
 
+	// An address the provider marks as unverified is dropped here, before it reaches the
+	// account: the email is not display-only, it is an exact-match key of the public user
+	// search and the destination of password reset emails, so an address the user has not
+	// proven they own must not be attached to their profile. A missing email_verified
+	// claim counts as verified, because providers such as AD FS do not publish it.
+	if userInfo.EmailVerified != nil && !*userInfo.EmailVerified {
+		userInfo.Email = nil
+		userInfo.EmailVerified = nil
+	}
+
 	if userInfo.Sub == "" {
 		return nil, errors.New("no subject claim found in the userinfo response or the id_token")
 	}
