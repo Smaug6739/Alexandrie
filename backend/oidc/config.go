@@ -19,6 +19,10 @@ type Provider struct {
 	ConfigURL    string `json:"config_url"`
 	ClientID     string `json:"client_id"`
 	ClientSecret string `json:"client_secret"`
+	// Resource is sent as the OAuth2 `resource` parameter. Some providers (AD FS in
+	// particular) use it to select the relying party whose claims the access token
+	// carries, instead of their built-in userinfo relying party.
+	Resource string `json:"resource,omitempty"`
 	// Discovered from .well-known/openid-configuration
 	AuthorizationEndpoint string   `json:"authorization_endpoint,omitempty"`
 	TokenEndpoint         string   `json:"token_endpoint,omitempty"`
@@ -60,6 +64,13 @@ type UserInfo struct {
 	GivenName         *string `json:"given_name"`
 	FamilyName        *string `json:"family_name"`
 	Picture           *string `json:"picture"`
+	// UPN is not part of the OIDC standard, but AD FS (and other Microsoft
+	// identity providers) always publish it, so it is used as a username
+	// fallback when preferred_username is missing.
+	UPN *string `json:"upn,omitempty"`
+	// UniqueName is another non-standard claim AD FS emits for the account name
+	// (usually DOMAIN\user); it is the last username fallback.
+	UniqueName *string `json:"unique_name,omitempty"`
 }
 
 type Manager struct {
@@ -101,6 +112,7 @@ func (m *Manager) loadFromEnv() {
 			ConfigURL:    configURL,
 			ClientID:     os.Getenv(prefix + "CLIENT_ID"),
 			ClientSecret: os.Getenv(prefix + "CLIENT_SECRET"),
+			Resource:     os.Getenv(prefix + "RESOURCE"),
 		}
 		if provider.Name == "" {
 			provider.Name = fmt.Sprintf("provider_%d", i)

@@ -23,6 +23,7 @@ type UserRepository interface {
 	CheckUsernameExists(username string) (bool, error)
 	Create(user *models.User) (*models.User, error)
 	Update(id types.Snowflake, user *models.User) (*models.User, error)
+	UpdateProfile(id types.Snowflake, user *models.User) error
 	UpdatePassword(id types.Snowflake, password string) error
 	UpdatePasswordResetToken(id types.Snowflake, resetToken string) error
 	UpdateTOTP(id types.Snowflake, secret string, enabled bool) error
@@ -172,6 +173,20 @@ func (r *UserRepositoryImpl) Update(id types.Snowflake, user *models.User) (*mod
 		return nil, fmt.Errorf("failed to update user: %w", err)
 	}
 	return user, nil
+}
+
+// UpdateProfile only writes the profile columns, so credentials, role and account type
+// are never touched by an automated profile refresh.
+func (r *UserRepositoryImpl) UpdateProfile(id types.Snowflake, user *models.User) error {
+	_, err := r.db.Exec(`
+		UPDATE users 
+		SET firstname=?, lastname=?, avatar=?, email=?, updated_timestamp=?
+		WHERE id=?`,
+		user.Firstname, user.Lastname, user.Avatar, user.Email, user.UpdatedTimestamp, id)
+	if err != nil {
+		return fmt.Errorf("failed to update user profile: %w", err)
+	}
+	return nil
 }
 
 func (r *UserRepositoryImpl) UpdatePassword(id types.Snowflake, password string) error {
