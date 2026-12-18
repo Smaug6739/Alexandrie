@@ -1,0 +1,66 @@
+export default {
+  login: {
+    clickHere: 'Klicka här',
+    disabled: 'Lokal inloggning är för närvarande inaktiverad. Använd någon av de tillgängliga inloggningsmetoderna nedan.',
+    forgotPassword: 'Glömt lösenordet?',
+    form: {
+      confirmPassword: 'Bekräfta lösenord',
+      password: 'Lösenord',
+      submit: 'Logga in',
+      username: 'Användarnamn',
+    },
+    needAccount: 'Saknar du konto? Skapa konto',
+    oidc: {
+      createAccount: 'Skapa ett konto',
+      created: 'Ditt konto har skapats och kopplats.',
+      description: 'Vänta medan vi slutför din inloggning.',
+      divider: 'eller fortsätt med',
+      error: 'Autentiseringen misslyckades',
+      linked: 'Ditt konto hos {{ providerName }} har kopplats.',
+      redirectDashboard: 'Omdirigerar till översikten...',
+      redirectSettings: 'Omdirigerar till inställningarna...',
+      signIn: 'Du har loggat in.',
+      title: 'Autentiserar...',
+      tryAgain: 'Försök igen',
+    },
+    OTP_2FA: {
+      back: 'Tillbaka',
+      code: 'Autentiseringskod',
+      description: 'Ange den 6-siffriga koden från din autentiseringsapp.',
+      placeholder: '000000 eller 8-siffrig återställningskod',
+      submit: 'Verifiera',
+      title: 'Tvåfaktorsautentisering',
+    },
+    reset: {
+      change: 'Byt lösenord',
+      contactUs: 'Kontakta oss!',
+      done: {
+        description:
+          'Kontrollera din e-post efter en länk för att återställa lösenordet. Om den inte dyker upp inom några minuter, titta i skräpposten.',
+        returnToLogin: 'Tillbaka till inloggningen',
+        title: 'Instruktioner skickade',
+      },
+      havingIssues: 'Har du problem?',
+      submit: 'Begär återställning',
+      title: 'Återställ lösenord',
+    },
+    title: 'Logga in',
+  },
+  nav: {
+    home: 'Start',
+    login: 'Logga in',
+    signup: 'Skapa konto',
+  },
+  signup: {
+    alreadyHaveAccount: 'Har du redan ett konto? Logga in',
+    form: {
+      confirmPassword: 'Bekräfta lösenord',
+      email: 'E-post',
+      emailDescription: 'E-postadressen används bara för kontoåterställning. Den delas aldrig offentligt.',
+      password: 'Lösenord',
+      submit: 'Skapa konto',
+      username: 'Användarnamn',
+    },
+    title: 'Skapa konto',
+  },
+};
