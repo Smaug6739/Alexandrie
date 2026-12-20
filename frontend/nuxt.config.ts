@@ -144,6 +144,7 @@ export default defineNuxtConfig({
       { code: 'uk', file: 'uk/index.ts', language: 'uk-UA' },
       { code: 'ko', file: 'ko/index.ts', language: 'ko-KR' },
       { code: 'it', file: 'it/index.ts', language: 'it-IT' },
+      { code: 'es', file: 'es/index.ts', language: 'es' },
       { code: 'vi', file: 'vi/index.ts', language: 'vi-VN' },
       // zh-CN is listed first on purpose: any inexact zh-* tag (zh, zh-Hans, zh-Hant)
       // falls back to the first zh-* entry, and zh-Hans is what Chrome/Android actually send.
