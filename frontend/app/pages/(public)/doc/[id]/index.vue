@@ -19,7 +19,7 @@
           <audio v-else-if="isAudioFile(mimeType)" :src="resourceURL(resource)" controls />
         </div>
 
-        <NodeDocumentContentCompiled v-else-if="hasContent" ref="elementComponent" :node="data.node" />
+        <NodeDocumentContentCompiled v-else-if="hasContent" ref="elementComponent" :node="data.node" readonly />
         <NodeTree v-if="data.children.length > 0" :nodes="data.children" :parent-id="data.node.id" />
       </div>
 
