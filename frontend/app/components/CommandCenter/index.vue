@@ -106,23 +106,24 @@ function handleKeydown(e: KeyboardEvent) {
 .search-icon {
   position: absolute;
   top: 50%;
-  left: 12px;
   width: 20px;
   height: 20px;
   transform: translateY(-50%);
+  inset-inline-start: 12px;
 }
 
 .search-input {
   width: 100%;
-  padding: 12px 12px 12px 44px;
+  padding: 12px;
   border: none;
   font-size: 16px;
   background: transparent;
   outline: none;
+  padding-inline-start: 44px;
 }
 
 .tag {
-  margin-right: 25px;
+  margin-inline-end: 25px;
 }
 
 .tab-content {

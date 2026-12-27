@@ -1,6 +1,6 @@
 <template>
   <div class="hierarchy-node" :class="{ expanded: isExpanded, 'has-children': hasChildren }">
-    <div class="node-row" :style="{ paddingLeft: `${depth * 1.5 + 1}rem` }" @click="toggleExpand">
+    <div class="node-row" :style="{ paddingInlineStart: `${depth * 1.5 + 1}rem` }" @click="toggleExpand">
       <!-- Expand/Collapse indicator -->
       <button v-if="hasChildren" class="expand-btn" :class="{ rotated: isExpanded }">
         <Icon name="chevron_right" display="sm" />
@@ -94,11 +94,11 @@ function toggleExpand() {
   align-items: center;
   gap: 0.5rem;
   padding: 0.625rem 1rem;
-  border-left: 2px solid transparent;
   transition: background-color 0.15s;
+  border-inline-start: 2px solid transparent;
 
   &:hover {
-    border-left-color: var(--primary);
+    border-inline-start-color: var(--primary);
   }
 }
 
@@ -118,6 +118,10 @@ function toggleExpand() {
 
   &.rotated {
     transform: rotate(90deg);
+
+    [dir='rtl'] & {
+      transform: rotate(-90deg);
+    }
   }
 
   &:hover {
@@ -204,8 +208,8 @@ function toggleExpand() {
 }
 
 .node-children {
-  margin-left: 1.75rem;
-  border-left: 1px dashed var(--border);
+  border-inline-start: 1px dashed var(--border);
+  margin-inline-start: 1.75rem;
 }
 
 // Expand transition

@@ -85,7 +85,7 @@ p {
 
 .container {
   flex: 2;
-  padding-right: 10px;
+  padding-inline-end: 10px;
 }
 
 .user {

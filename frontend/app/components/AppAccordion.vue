@@ -112,7 +112,7 @@ function onLeave(el: Element) {
   width: 100%;
   padding: 1.1rem 1.4rem;
   border: 0;
-  text-align: left;
+  text-align: start;
   background: transparent;
   cursor: pointer;
 

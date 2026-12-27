@@ -6,7 +6,7 @@
       </svg>
     </SidebarItem>
     <template v-if="isExpanded">
-      <div v-for="child in children" :key="child.id" class="collapse-body" style="margin-left: 15px">
+      <div v-for="child in children" :key="child.id" class="collapse-body" style="margin-inline-start: 15px">
         <CollapseItem v-if="getItemChildren(child)?.length" :item="child" :level="level + 1" />
         <SidebarItem v-else :level="level + 1" :item="child" />
       </div>

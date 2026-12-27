@@ -61,7 +61,7 @@ watch(isOpen, val => {
   border: none;
   font-weight: 600;
   color: inherit;
-  text-align: left;
+  text-align: start;
   background: transparent;
   cursor: pointer;
 }

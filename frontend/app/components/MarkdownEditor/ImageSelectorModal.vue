@@ -85,8 +85,8 @@ const selectImage = (image: Node) => {
   gap: 24px;
   min-height: 0;
   padding: 0;
-  padding-right: 8px;
   overflow-y: auto;
+  padding-inline-end: 8px;
 }
 
 .search-bar {

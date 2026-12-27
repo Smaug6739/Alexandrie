@@ -19,13 +19,13 @@ onUnmounted(() => document.removeEventListener('scroll', onScroll));
 <style scoped lang="scss">
 .back-to-top {
   position: fixed;
-  right: 2.5rem;
   bottom: 2rem;
   z-index: 100;
   width: 2rem;
   height: 1.2rem;
   background-color: var(--primary);
   cursor: pointer;
+  inset-inline-end: 2.5rem;
   mask: url('/svg/back-to-top.svg') no-repeat;
 }
 

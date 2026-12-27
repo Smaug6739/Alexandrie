@@ -243,7 +243,7 @@ p {
   gap: 1rem;
   padding: 8px 12px;
   border-radius: var(--radius-md);
-  text-align: left;
+  text-align: start;
 
   &:hover {
     background-color: var(--surface-transparent);

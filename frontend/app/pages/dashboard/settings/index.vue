@@ -180,7 +180,7 @@ watchEffect(() => {
     gap: 1rem;
     width: 300px;
     padding: 1rem;
-    border-right: 1px solid var(--border);
+    border-inline-end: 1px solid var(--border);
     overflow-y: auto;
 
     span {
@@ -211,8 +211,8 @@ watchEffect(() => {
       align-items: center;
 
       div {
-        margin-left: 5px;
         font-size: 0.8rem;
+        margin-inline-start: 5px;
 
         .email {
           font-size: 0.7rem;
@@ -277,16 +277,16 @@ watchEffect(() => {
     nav {
       position: absolute;
       top: 45px;
-      left: 0;
       z-index: 10;
       width: 100%;
       max-height: 0;
       padding: 0;
-      border-right: none;
       background-color: var(--surface-base);
       transition:
         max-height $transition-base ease,
         padding $transition-base ease;
+      border-inline-end: none;
+      inset-inline-start: 0;
       overflow: hidden;
 
       &.open {

@@ -60,8 +60,8 @@ defineProps<{ icon: string; title: string; subtitle?: string }>();
 .floating-toolbar {
   position: absolute;
   top: 1.3rem;
-  right: 50px;
   display: flex;
   gap: 8px;
+  inset-inline-end: 50px;
 }
 </style>

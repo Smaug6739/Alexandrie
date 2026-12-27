@@ -27,7 +27,7 @@
         <NodeTagList v-if="cell?.data" :tags="String(cell.data)" class="tags" />
       </template>
       <template #action="{ cell }">
-        <NuxtLink :to="`/dashboard/docs/${asNode(cell?.data)?.id}`"><Icon name="edit" style="margin-right: 14px" /></NuxtLink>
+        <NuxtLink :to="`/dashboard/docs/${asNode(cell?.data)?.id}`"><Icon name="edit" style="margin-inline-end: 14px" /></NuxtLink>
         <span style="cursor: pointer" @click="() => deleteNode(asNode(cell?.data))"><Icon name="delete" /></span>
       </template>
     </DataTable>
@@ -137,8 +137,8 @@ const deleteNode = (node: Node) => {
 
 .divider {
   height: 32px;
-  margin-left: 4px;
-  border-left: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border);
+  margin-inline-start: 4px;
 }
 
 .line-container {

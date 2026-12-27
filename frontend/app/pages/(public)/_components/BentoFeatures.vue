@@ -401,9 +401,9 @@ const { t } = useI18n();
     display: inline-block;
     width: 2px;
     height: 16px;
-    margin-left: 2px;
     vertical-align: text-bottom;
     background: var(--primary);
+    margin-inline-start: 2px;
   }
 }
 
@@ -431,11 +431,11 @@ const { t } = useI18n();
     }
 
     &.nested {
-      margin-left: 1.25rem;
+      margin-inline-start: 1.25rem;
     }
 
     &.nested-2 {
-      margin-left: 2.5rem;
+      margin-inline-start: 2.5rem;
     }
   }
 
@@ -463,12 +463,12 @@ const { t } = useI18n();
     img {
       width: 32px;
       height: 32px;
-      margin-left: -8px;
       border: 2px solid var(--surface-base);
       border-radius: 50%;
+      margin-inline-start: -8px;
 
       &:first-child {
-        margin-left: 0;
+        margin-inline-start: 0;
       }
     }
 
@@ -478,13 +478,13 @@ const { t } = useI18n();
       align-items: center;
       width: 32px;
       height: 32px;
-      margin-left: -8px;
       border: 2px solid var(--surface-base);
       border-radius: 50%;
       font-size: 11px;
       font-weight: 600;
       color: white;
       background: var(--primary);
+      margin-inline-start: -8px;
     }
   }
 
@@ -517,13 +517,13 @@ const { t } = useI18n();
     color: var(--text-secondary);
 
     .kbd {
-      margin-left: auto;
       padding: 4px 8px;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       font-size: 11px;
       font-weight: 600;
       background: var(--surface-base);
+      margin-inline-start: auto;
     }
   }
 

@@ -96,9 +96,9 @@ header {
 }
 
 .icon {
-  margin-right: 8px;
   padding: 6px;
   border-radius: var(--radius-sm);
+  margin-inline-end: 8px;
 }
 
 .name {

@@ -98,16 +98,16 @@
 
 	blockquote {
 		margin: 1.5rem 0;
-		padding-left: 1rem;
-		border-left: 4px solid var(--blue);
 		color: var(--text-body);
 		background-color: var(--surface-raised);
+		border-inline-start: 4px solid var(--blue);
+		padding-inline-start: 1rem;
 	}
 
 	ul,
 	ol {
 		margin: 0.5em 0;
-		padding-left: 1.5rem;
+		padding-inline-start: 1.5rem;
 
 		li {
 			margin: 0.3em 0;
@@ -136,7 +136,7 @@
 
 		th {
 			font-weight: 600;
-			text-align: left;
+			text-align: start;
 		}
 	}
 
@@ -155,41 +155,41 @@
 
 		&.info,
 		&.blue {
-			border-left: 4px solid var(--blue);
 			background-color: var(--blue-bg-light);
+			border-inline-start: 4px solid var(--blue);
 		}
 
 		&.success,
 		&.green {
-			border-left: 4px solid var(--green);
 			background-color: var(--green-bg-light);
+			border-inline-start: 4px solid var(--green);
 		}
 
 		&.warning,
 		&.yellow {
-			border-left: 4px solid var(--yellow);
 			background-color: var(--yellow-bg-light);
+			border-inline-start: 4px solid var(--yellow);
 		}
 
 		&.danger,
 		&.red {
-			border-left: 4px solid var(--red);
 			background-color: var(--red-bg-light);
+			border-inline-start: 4px solid var(--red);
 		}
 
 		&.teal {
-			border-left: 4px solid var(--teal);
 			background-color: var(--teal-bg-light);
+			border-inline-start: 4px solid var(--teal);
 		}
 
 		&.purple {
-			border-left: 4px solid var(--purple);
 			background-color: var(--purple-bg-light);
+			border-inline-start: 4px solid var(--purple);
 		}
 
 		&.grey {
-			border-left: 4px solid var(--grey);
 			background-color: var(--grey-bg);
+			border-inline-start: 4px solid var(--grey);
 		}
 
 		.custom-block-title {
@@ -322,7 +322,7 @@
 	ul,
 	ol {
 		margin: 1.5rem 0;
-		padding-left: 2rem;
+		padding-inline-start: 2rem;
 
 		li {
 			margin: .45rem 0;
@@ -342,11 +342,11 @@
 		&::before {
 			position: absolute;
 			top: -.15em;
-			left: -.25em;
 			font-size: 5rem;
 			line-height: 1;
 			opacity: .15;
 			content: "“";
+			inset-inline-start: -.25em;
 		}
 	}
 
@@ -360,9 +360,9 @@
 	pre {
 		margin: 2rem 0;
 		padding: 1.25rem;
-		border-left: 3px solid var(--text-primary);
 		font-size: .9rem;
 		background: transparent;
+		border-inline-start: 3px solid var(--text-primary);
 		overflow-x: auto;
 	}
 
@@ -452,9 +452,9 @@
 			flex: 0 0 150px;
 			box-sizing: border-box;
 			padding: 5px 12px;
-			border-right: 1px solid var(--text-body);
 			font-size: 15px;
 			color: var(--text-primary);
+			border-inline-end: 1px solid var(--text-body);
 
 			svg {
 				display: none;
@@ -489,9 +489,9 @@
 			flex: 0 0 150px;
 			box-sizing: border-box;
 			padding: 5px 12px;
-			border-right: 1px solid var(--text-body);
 			font-weight: bold;
 			color: var(--text-primary);
+			border-inline-end: 1px solid var(--text-body);
 		}
 
 		.custom-block-content {
@@ -632,16 +632,16 @@
 	blockquote {
 		margin: 1.25rem 0;
 		padding: 0.75rem 1rem;
-		border-left: 4px solid var(--primary);
 		border-radius: var(--radius-sm);
 		color: var(--text-muted);
 		background-color: var(--surface-raised);
+		border-inline-start: 4px solid var(--primary);
 	}
 
 	ul,
 	ol {
 		margin: 0 0 1rem;
-		padding-left: 1.75rem;
+		padding-inline-start: 1.75rem;
 
 		li {
 			margin: 0.35em 0;
@@ -676,7 +676,7 @@
 			padding: 0.75rem 1rem;
 			border: none;
 			border-bottom: 1px solid var(--border);
-			text-align: left;
+			text-align: start;
 		}
 
 		thead th {
@@ -693,42 +693,42 @@
 	.custom-block {
 		margin: 1.25rem 0;
 		padding: 0.75rem 1rem;
-		border-left: 4px solid var(--grey);
 		border-radius: var(--radius-md);
 		background-color: var(--grey-bg);
+		border-inline-start: 4px solid var(--grey);
 
 		&.info,
 		&.blue {
-			border-left-color: var(--blue);
 			background-color: var(--blue-bg-light);
+			border-inline-start-color: var(--blue);
 		}
 
 		&.success,
 		&.green {
-			border-left-color: var(--green);
 			background-color: var(--green-bg-light);
+			border-inline-start-color: var(--green);
 		}
 
 		&.warning,
 		&.yellow {
-			border-left-color: var(--yellow);
 			background-color: var(--yellow-bg-light);
+			border-inline-start-color: var(--yellow);
 		}
 
 		&.danger,
 		&.red {
-			border-left-color: var(--red);
 			background-color: var(--red-bg-light);
+			border-inline-start-color: var(--red);
 		}
 
 		&.teal {
-			border-left-color: var(--teal);
 			background-color: var(--teal-bg-light);
+			border-inline-start-color: var(--teal);
 		}
 
 		&.purple {
-			border-left-color: var(--purple);
 			background-color: var(--purple-bg-light);
+			border-inline-start-color: var(--purple);
 		}
 
 		.custom-block-title {
@@ -817,8 +817,8 @@
 	pre {
 		margin: 1.5rem 0;
 		padding: 0 0 0 1rem;
-		border-left: 1px solid var(--border);
 		background-color: transparent;
+		border-inline-start: 1px solid var(--border);
 		overflow-x: auto;
 	}
 
@@ -834,7 +834,7 @@
 	ul,
 	ol {
 		margin: 1rem 0;
-		padding-left: 1.5rem;
+		padding-inline-start: 1.5rem;
 
 		li {
 			margin: 0.35em 0;
@@ -867,7 +867,7 @@
 		td {
 			padding: 0.5em 0.75em 0.5em 0;
 			border-bottom: 1px solid var(--border);
-			text-align: left;
+			text-align: start;
 		}
 
 		th {
@@ -880,9 +880,9 @@
 		margin: 1.75rem 0;
 		padding: 0 0 0 1rem;
 		border: 0;
-		border-left: 1px solid var(--border);
 		color: var(--text-body);
 		background-color: transparent;
+		border-inline-start: 1px solid var(--border);
 
 		.custom-block-title {
 			margin: 0 0 0.35em;
@@ -1040,10 +1040,10 @@
 	blockquote {
 		margin: 1.25rem 0;
 		padding: 0.6rem 1rem;
-		border-left: 3px solid var(--primary);
 		border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
 		color: var(--text-muted);
 		background-color: var(--surface-raised);
+		border-inline-start: 3px solid var(--primary);
 
 		&::before {
 			display: block;
@@ -1063,8 +1063,8 @@
 	// Command list with prompt bullets
 	ul {
 		margin: 1rem 0;
-		padding-left: 1.5rem;
 		list-style: none;
+		padding-inline-start: 1.5rem;
 
 		li {
 			position: relative;
@@ -1072,17 +1072,17 @@
 
 			&::before {
 				position: absolute;
-				left: -1.25rem;
 				font-weight: bold;
 				color: var(--primary);
 				content: "›";
+				inset-inline-start: -1.25rem;
 			}
 		}
 	}
 
 	ol {
 		margin: 1rem 0;
-		padding-left: 2rem;
+		padding-inline-start: 2rem;
 
 		li {
 			margin: 0.35em 0;
@@ -1138,10 +1138,10 @@
 		margin: 1.25rem 0;
 		padding: 0.75rem 1rem;
 		border: 1px solid var(--border);
-		border-left-width: 4px;
 		border-radius: var(--radius-xs);
 		color: var(--text-body);
 		background-color: var(--surface-raised);
+		border-inline-start-width: 4px;
 
 		.custom-block-title {
 			margin: 0 0 0.4em;
@@ -1159,7 +1159,7 @@
 		&.blue,
 		&.grey,
 		&.teal {
-			border-left-color: var(--blue);
+			border-inline-start-color: var(--blue);
 
 			.custom-block-title {
 				color: var(--blue);
@@ -1171,7 +1171,7 @@
 		}
 
 		&.green {
-			border-left-color: var(--green);
+			border-inline-start-color: var(--green);
 
 			.custom-block-title {
 				color: var(--green);
@@ -1183,7 +1183,7 @@
 		}
 
 		&.yellow {
-			border-left-color: var(--yellow);
+			border-inline-start-color: var(--yellow);
 
 			.custom-block-title {
 				color: var(--yellow);
@@ -1195,7 +1195,7 @@
 		}
 
 		&.red {
-			border-left-color: var(--red);
+			border-inline-start-color: var(--red);
 
 			.custom-block-title {
 				color: var(--red);

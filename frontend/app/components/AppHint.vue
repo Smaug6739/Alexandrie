@@ -14,7 +14,7 @@ const show = ref(false);
 .hint-wrapper {
   position: relative;
   display: inline-block;
-  margin-left: 0.25rem;
+  margin-inline-start: 0.25rem;
 }
 
 .icon {

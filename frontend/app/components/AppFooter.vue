@@ -252,7 +252,7 @@ const selectLocale = async (nextLocale: string | number) => {
   flex-direction: column;
   align-items: flex-start;
   gap: 0.15rem;
-  text-align: left;
+  text-align: start;
 }
 
 .language-code {

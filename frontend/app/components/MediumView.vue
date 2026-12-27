@@ -1,5 +1,5 @@
 <template>
-  <main :style="{ paddingLeft: marginLeft }">
+  <main :style="{ paddingInlineStart: marginLeft }">
     <slot />
   </main>
 </template>
@@ -18,7 +18,7 @@ main {
   width: 100%;
   height: 100%;
   padding: 0 10px;
-  transition: padding-left $transition-medium;
+  transition: padding-inline-start $transition-medium;
 }
 
 @media print {

@@ -284,8 +284,8 @@ const openJoinModal = () => modals.add(new Modal(shallowRef(NodeJoin), { size: '
 }
 
 .search-icon {
-  margin-right: 0.75rem;
   color: var(--text-secondary);
+  margin-inline-end: 0.75rem;
 }
 
 .search-input {
@@ -314,8 +314,6 @@ const openJoinModal = () => modals.add(new Modal(shallowRef(NodeJoin), { size: '
 .search-results {
   position: absolute;
   top: calc(100% + 8px);
-  right: 0;
-  left: 0;
   z-index: 100;
   max-height: 400px;
   padding: 2px;
@@ -323,6 +321,7 @@ const openJoinModal = () => modals.add(new Modal(shallowRef(NodeJoin), { size: '
   border-radius: var(--radius-lg);
   background: var(--surface-base);
   box-shadow: var(--shadow-lg);
+  inset-inline: 0;
   overflow-y: auto;
 }
 
@@ -350,9 +349,9 @@ const openJoinModal = () => modals.add(new Modal(shallowRef(NodeJoin), { size: '
 }
 
 .node-icon {
-  margin-right: 10px;
   padding: 3px;
   border-radius: var(--radius-sm);
+  margin-inline-end: 10px;
 }
 
 .result-content {
@@ -473,8 +472,8 @@ const openJoinModal = () => modals.add(new Modal(shallowRef(NodeJoin), { size: '
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  padding-left: 1rem;
-  border-left: 2px solid var(--border);
+  border-inline-start: 2px solid var(--border);
+  padding-inline-start: 1rem;
 }
 
 .activity-item {

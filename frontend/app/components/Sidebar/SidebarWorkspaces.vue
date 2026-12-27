@@ -111,7 +111,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
   justify-content: space-between;
   align-items: center;
   margin: 4px 0;
-  padding: 4px 10px 4px 4px;
+  padding: 4px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-base);
@@ -119,6 +119,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
   transition:
     border-color $transition-base ease,
     box-shadow $transition-base ease;
+  padding-inline-end: 10px;
 
   &:hover {
     border-color: var(--border-strong);

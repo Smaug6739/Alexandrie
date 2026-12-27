@@ -126,9 +126,9 @@ const isEditor = computed(() => {
     }
 
     .subnav__item:has(a.router-link-exact-active) a {
-      padding-left: 11px; // compensate for border
       border-bottom: none;
-      border-left: 3px solid var(--primary);
+      border-inline-start: 3px solid var(--primary);
+      padding-inline-start: 11px; // compensate for border
     }
   }
 }

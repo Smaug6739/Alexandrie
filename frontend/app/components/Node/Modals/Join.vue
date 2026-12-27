@@ -98,8 +98,8 @@ onMounted(() => {
   }
 
   .required {
-    margin-left: 0.2rem;
     color: var(--red, red);
+    margin-inline-start: 0.2rem;
   }
 
   .helper-text {

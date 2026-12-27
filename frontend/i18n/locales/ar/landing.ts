@@ -1,0 +1,231 @@
+export default {
+  bento: {
+    cdn: {
+      description: 'ارفع الصور والملفات',
+      heading: 'CDN مدمج',
+    },
+    collaboration: {
+      description: 'اعمل مع فريقك. شارك الملاحظات وأدر الصلاحيات وأكثر.',
+      editing: '3 أشخاص يحررون الآن...',
+      heading: 'تعاون وشارك',
+    },
+    editor: {
+      description: 'اكتب مع تمييز الصياغة ومعاينة فورية واختصارات لوحة المفاتيح. يدعم الجداول وكتل الكود والمعادلات الرياضية وغيرها.',
+      heading: 'محرر Markdown قوي',
+      sampleHeading: 'مرحبًا بك في Alexandrie',
+      sampleList: 'القوائم سهلة',
+      sampleMarkdown: 'اكتب ملاحظاتك بصيغة Markdown',
+      sampleText: ' و ',
+    },
+    organization: {
+      description: 'مجلدات متداخلة ومساحات عمل ووسوم وبحث قوي ليبقى كل شيء في مكانه.',
+      heading: 'تنظيم ذكي',
+    },
+    organizationSamples: {
+      development: 'التطوير',
+      ideas: 'الأفكار.md',
+      knowledgeBase: 'قاعدة المعرفة',
+      projects: 'المشاريع',
+      reactTips: 'نصائح React.md',
+      roadmap: 'خارطة الطريق.md',
+    },
+    publish: {
+      description: 'شارك عملك علنًا أو مع أشخاص محددين. أنشئ صفحات جميلة للقراءة فقط.',
+      heading: 'نشر بنقرة واحدة',
+      status: 'منشور',
+      url: 'docs.yoursite.com/guide',
+    },
+    search: {
+      description: 'بحث نصي كامل في جميع مستنداتك. اعثر على أي شيء في أجزاء من الثانية.',
+      heading: 'بحث فائق السرعة',
+      input: 'react hooks',
+    },
+    searchResults: {
+      customHooks: 'Custom Hooks',
+      path1: 'قاعدة المعرفة / التطوير',
+      path2: 'المشاريع / الواجهة الأمامية',
+      reactHooksGuide: 'دليل React Hooks',
+    },
+    subtitle: 'ميزات قوية في واجهة جميلة وبسيطة',
+    theme: {
+      subtitle: 'يمكنك أيضًا تغيير الألوان وسمات المستندات وإضافة ألوان وأيقونات مخصصة وغير ذلك.',
+    },
+    themes: {
+      description: 'سمات تناسب كل مزاج',
+      extra: 'يمكنك أيضًا تغيير الألوان وسمات المستندات وإضافة ألوان وأيقونات مخصصة وغير ذلك.',
+      heading: 'داكن وفاتح',
+    },
+    title: 'كل ما تحتاجه لكتابة أفضل',
+  },
+  contributors: {
+    commitLabel: 'commit',
+    cta: 'كن مساهمًا',
+    subtitle: 'تعرّف على الأشخاص الرائعين الذين جعلوا Alexandrie ممكنًا',
+    title: 'بُني على يد المجتمع',
+  },
+  cta: {
+    button: 'ابدأ الآن',
+    contributionPrefix: 'هل تريد المساهمة أو النقاش؟ تفضّل بزيارة',
+    description: 'انضم إلينا في رحلة تدوين ملاحظات أفضل.',
+    discord: 'خادم Discord',
+    title: 'هل أنت مستعد لتدوين ملاحظات أفضل؟',
+  },
+  faq: {
+    answer1:
+      'نعم، Alexandrie مفتوح المصدر بنسبة 100% بموجب رخصة MIT. يمكنك استخدامه وتعديله وتوزيعه بحرية. لا توجد تكاليف خفية ولا باقات مدفوعة.',
+    answer2: 'بالتأكيد! يمكنك تشغيل Alexandrie على بنيتك التحتية باستخدام Docker. يتوفر توثيق كامل يساعدك على البدء في دقائق.',
+    answer3: 'نعم، صُمّم Alexandrie وفق مبدأ العمل دون اتصال أولًا. ملاحظاتك متاحة محليًا وتتم مزامنتها عند عودة الاتصال.',
+    answer4: 'عند الاستضافة الذاتية تبقى بياناتك على خادمك. نعتمد ممارسات الأمان المعيارية في المجال، وتُشفَّر جميع البيانات المنقولة.',
+    answer5:
+      'نعم! يمكنك استيراد ملفات Markdown من تطبيقات أخرى مثل Notion أو Obsidian أو أي محرر Markdown. كما يدعم التصدير إلى PDF بتنسيق جميل.',
+    answer6: 'بالتأكيد! ندعم تمييز الصياغة لأكثر من 100 لغة برمجة وعرض المعادلات الرياضية بصيغة LaTeX.',
+    answer7: 'Alexandrie تطبيق ويب متجاوب يعمل بشكل ممتاز على متصفحات الجوال. التطبيقات الأصلية ضمن خارطة طريقنا.',
+    ctaDescription: 'لم تجد ما تبحث عنه؟ انضم إلى مجتمعنا!',
+    ctaTitle: 'لا تزال لديك أسئلة؟',
+    discord: 'الانضمام إلى Discord',
+    questions: [
+      'هل Alexandrie مجاني ومفتوح المصدر فعلًا؟',
+      'هل يمكنني استضافة Alexandrie على خادمي الخاص؟',
+      'هل يعمل Alexandrie دون اتصال؟',
+      'كيف تُخزَّن بياناتي وتُحمى؟',
+      'هل يمكنني استيراد ملاحظاتي من تطبيقات أخرى؟',
+      'هل يدعم كتل الكود والمعادلات الرياضية؟',
+      'هل يتوفر تطبيق للجوال؟',
+    ],
+    subtitle: 'كل ما تحتاج إلى معرفته عن Alexandrie',
+    title: 'الأسئلة الشائعة',
+  },
+  footer: {
+    brandDescription: 'مساحة العمل مفتوحة المصدر للمطورين الذين يفكرون بلغة Markdown. مستندات جميلة وتنظيم قوي بلا أي عناء.',
+    by: 'بواسطة',
+    columns: {
+      community: 'المجتمع',
+      legal: 'القانونية',
+      product: 'المنتج',
+      resources: 'الموارد',
+    },
+    links: {
+      about: 'حول',
+      apiReference: 'مرجع API',
+      changelog: 'سجل التغييرات',
+      contribute: 'المساهمة',
+      dashboard: 'لوحة التحكم',
+      discord: 'Discord',
+      documentation: 'التوثيق',
+      features: 'الميزات',
+      github: 'GitHub',
+      issues: 'المشكلات',
+      mitLicense: 'رخصة MIT',
+      privacyPolicy: 'سياسة الخصوصية',
+      roadmap: 'خارطة الطريق',
+      terms: 'شروط الخدمة',
+    },
+    madeWith: 'صُنع بـ',
+  },
+  hero: {
+    badges: {
+      markdown: 'Markdown',
+      openSource: 'مفتوح المصدر',
+      organization: 'التنظيم',
+    },
+    ctaPrimary: 'البدء',
+    ctaSecondary: 'GitHub',
+    previewAlt: 'معاينة تطبيق Alexandrie',
+    tagline: 'مساحة عمل Markdown قوية صُممت للسرعة والوضوح والإبداع.',
+    titleHighlight: 'ملاحظاتك',
+    titleSuffix: '، منظّمة بأجمل صورة',
+  },
+  selfHost: {
+    notes: ['بلا جمع لبيانات الاستخدام', 'ملكية كاملة للبيانات', 'رخصة MIT', 'جاهز لـ Docker'],
+    steps: [
+      {
+        description:
+          'احصل على ملفات التهيئة من GitHub <br /> <a target="_blank" style="color: var(--primary);text-decoration: underline;font-weight: 500;" href="https://github.com/Smaug6739/Alexandrie/blob/main/docker-compose.yml">تنزيل ملف docker-compose.yml</a> <br /><a target="_blank" style="color: var(--primary);text-decoration: underline;font-weight: 500;" href="https://github.com/Smaug6739/Alexandrie/blob/main/.env.example">تنزيل ملف <bdi>.env.example</bdi></a> ',
+        title: 'استنساخ المستودع',
+      },
+      {
+        code: 'cp .env.example .env && nano .env',
+        description: 'غيّر متغيرات البيئة حسب الحاجة (اختياري)',
+        title: 'التهيئة',
+      },
+      {
+        code: 'docker compose up -d',
+        description: 'شغّل جميع الخدمات باستخدام Docker Compose',
+        title: 'التشغيل',
+      },
+    ],
+    subtitle: 'تحكّم كامل ببياناتك عبر نشر بسيط',
+    terminal: {
+      lines: ['[+] Running 3/3', '✓ Container alexandrie-db Started', '✓ Container alexandrie-minio Started', '✓ Container alexandrie-app Started'],
+      title: 'الطرفية',
+    },
+    title: 'استضافة ذاتية في دقائق',
+  },
+  seo: {
+    description: 'Alexandrie مساحة عمل Markdown سريعة وقابلة للاستضافة الذاتية للملاحظات وقواعد المعرفة والتعاون والتوثيق العام.',
+    keywords: 'ملاحظات Markdown، قاعدة معرفة، ملاحظات مستضافة ذاتيًا، توثيق عام، تعاون، تطبيق تدوين الملاحظات',
+    title: 'Alexandrie | مساحة عمل Markdown حديثة',
+  },
+  showcase: {
+    features: [
+      {
+        description: 'ابدأ الكتابة فورًا مع محرر خالٍ من المشتتات. تتم مزامنة كل شيء تلقائيًا.',
+        points: ['حفظ تلقائي فوري', 'اختصارات سريعة للوحة المفاتيح', 'وضع بلا مشتتات', 'قوالب للتنسيقات الشائعة'],
+        shortDesc: 'ملاحظات ومسودات سريعة',
+        title: 'دوّن أفكارك فورًا',
+      },
+      {
+        description: 'أنشئ قاعدة معرفة قوية بمجلدات متداخلة ومساحات عمل ووسوم ذكية.',
+        points: ['مجلدات متداخلة غير محدودة', 'مساحات عمل متعددة', 'تنظيم قائم على الوسوم', 'عوامل تصفية وطرق عرض ذكية'],
+        shortDesc: 'البنية والتصنيف',
+        title: 'نظّم معرفتك',
+      },
+      {
+        description: 'شارك الملاحظات مع فريقك وأدر الصلاحيات واعمل معه في الوقت الفعلي.',
+        points: ['صلاحيات دقيقة', 'تعاون في الوقت الفعلي', 'التعليقات والآراء', 'سجل النشاط'],
+        shortDesc: 'سير عمل الفريق',
+        title: 'تعاون بسلاسة',
+      },
+      {
+        description: 'حوّل ملاحظاتك إلى توثيق عام جميل بنقرة واحدة.',
+        points: ['نطاقات مخصصة', 'محسّن لمحركات البحث', 'تحليلات مدمجة', 'حماية بكلمة مرور'],
+        shortDesc: 'انشر فورًا',
+        title: 'انشر وشارك',
+      },
+    ],
+    subtitle: 'تعرّف على كيف يبسّط Alexandrie سير عملك بالكامل',
+    title: 'من الفكرة إلى التوثيق المنشور',
+  },
+  stats: {
+    actions: {
+      contribute: 'المساهمة',
+      star: 'إضافة نجمة على GitHub',
+      tryApp: 'جرّب التطبيق',
+    },
+    badge: 'مفتوح المصدر',
+    cardDescription: 'مساحة العمل مفتوحة المصدر للمطورين الذين يفكرون بلغة Markdown',
+    labels: {
+      contributors: 'المساهمون',
+      latestRelease: 'آخر إصدار',
+      stars: 'نجوم GitHub',
+    },
+    subtitle: 'تطوير شفاف وقرارات يقودها المجتمع ووصول كامل إلى الكود المصدري',
+    title: 'يُبنى في العلن',
+  },
+  support: {
+    badge: 'كلمة من المطوّر',
+    cards: {
+      sponsorDesc: 'ساعد في تغطية تكاليف الاستضافة والنسخ الاحتياطي والتطوير ليبقى Alexandrie متاحًا ومستقلًا.',
+      sponsorTitle: 'ادعمنا ماليًا',
+      starDesc: 'أظهر دعمك وساعد مطورين آخرين على اكتشاف المشروع. لا يكلّف شيئًا لكنه يعني الكثير.',
+      starTitle: 'إضافة نجمة على GitHub',
+    },
+    confirm: 'فهمت، شكرًا لك!',
+    paragraph1:
+      'لم يبدأ Alexandrie كمشروع تجاري. بدأ كأداة كنت أحتاج إليها بنفسي. وبعد سنوات ما زلت أصونه وأطوّره في وقت فراغي، ويسعدني أن أشاركه مع كل من يجده مفيدًا.',
+    paragraph2:
+      'لا يتتبّعك التطبيق ولا يعرض إعلانات وهو مفتوح المصدر بالكامل. غير أن إبقاء المنصة متاحة على الإنترنت يتطلب تكاليف استضافة وبنية تحتية. إذا كان Alexandrie يضيف قيمة إلى عملك اليومي، ففكّر في دعم استقلاليته. حتى أصغر تبرع يساعد في تغطية تكاليف الخوادم لأشهر.',
+    signature: '— Smaug',
+    title: 'Alexandrie مجاني، وسيبقى كذلك.',
+  },
+};

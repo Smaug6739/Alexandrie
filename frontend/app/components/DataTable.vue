@@ -206,21 +206,21 @@ td {
 th {
   font-size: 13px;
   color: var(--text-primary);
-  text-align: left;
+  text-align: start;
   text-transform: uppercase;
   background: var(--surface-transparent);
 
   &.align-right {
-    padding-right: 30px;
+    padding-inline-end: 30px;
   }
 }
 
 td {
   color: var(--text-secondary);
-  text-align: left; /* Reset */
+  text-align: start; /* Reset */
 
   &.align-right {
-    padding-right: 10px;
+    padding-inline-end: 10px;
   }
 
   &:has(footer) {
@@ -264,8 +264,9 @@ footer {
 
 select {
   max-width: 100px;
-  margin: 0 0 0 10px;
+  margin: 0;
   padding: 4px 8px;
+  margin-inline-start: 10px;
 }
 
 input {
@@ -369,10 +370,10 @@ td > .cell-label {
     flex-shrink: 0;
     align-items: center;
     width: auto;
-    margin-right: 8px;
     margin-bottom: 8px;
     padding: 0;
     border: 0;
+    margin-inline-end: 8px;
 
     input[type='checkbox'] {
       margin: 0;
@@ -432,7 +433,7 @@ td > .cell-label {
       font-size: 0.8rem;
       font-weight: 600;
       color: var(--text-primary);
-      text-align: left;
+      text-align: start;
     }
 
     > span:not(.cell-label) {
@@ -443,7 +444,7 @@ td > .cell-label {
       width: 100%;
       min-width: 0;
       font-size: 0.85rem;
-      text-align: left;
+      text-align: start;
       word-break: normal;
       overflow-wrap: normal;
     }
@@ -451,7 +452,7 @@ td > .cell-label {
     &.align-center > span:not(.cell-label),
     &.align-right > span:not(.cell-label) {
       justify-content: flex-start;
-      text-align: left;
+      text-align: start;
     }
 
     :deep(tag) {

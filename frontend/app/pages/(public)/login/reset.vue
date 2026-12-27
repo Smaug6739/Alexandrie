@@ -126,7 +126,6 @@ form {
 .password-toggle {
   position: absolute;
   top: 50%;
-  right: 5px;
   padding: 0.2rem;
   border: none;
   font-size: 0.8rem;
@@ -134,6 +133,7 @@ form {
   outline: none;
   cursor: pointer;
   transform: translateY(-50%);
+  inset-inline-end: 5px;
 
   &:hover {
     text-decoration: underline;

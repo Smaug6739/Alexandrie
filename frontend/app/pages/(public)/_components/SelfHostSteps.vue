@@ -303,8 +303,8 @@ h2 {
   color: #cdd6f4;
 
   &.output {
-    padding-left: 18px;
     color: #6c7086;
+    padding-inline-start: 18px;
   }
 
   &.success {

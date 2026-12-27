@@ -19,7 +19,7 @@
         <Icon name="search" />
         <input v-model="query" type="text" placeholder="Search teams" />
       </div>
-      <div class="count-pill">{{ filteredTeams.length }} {{ t('teams.teamsCount') }}</div>
+      <div class="count-pill">{{ filteredTeams.length }} {{ t('teams.teamsCount', filteredTeams.length) }}</div>
     </section>
 
     <section v-if="filteredTeams.length" class="team-grid">

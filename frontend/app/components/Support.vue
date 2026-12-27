@@ -108,8 +108,8 @@ function handleClose() {
 .close-btn {
   position: absolute;
   top: 2rem;
-  right: 2rem;
   z-index: 2;
+  inset-inline-end: 2rem;
 }
 
 .letter-top-header {

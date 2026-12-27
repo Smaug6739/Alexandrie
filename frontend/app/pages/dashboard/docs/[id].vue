@@ -10,7 +10,7 @@
       </div>
 
       <div v-if="!devise.isTablet.value && !hideTOC" class="toc">
-        <NodeTOC :doc="node" :element="element" style="width: 320px; margin-left: 20px" />
+        <NodeTOC :doc="node" :element="element" style="width: 320px; margin-inline-start: 20px" />
       </div>
     </div>
     <Error v-else :error="error" />

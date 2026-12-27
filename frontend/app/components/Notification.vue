@@ -45,12 +45,12 @@ const close = (id: number) => manager.remove(id);
 <style scoped lang="scss">
 .notification-container {
   position: fixed;
-  right: 20px;
   bottom: 20px;
   z-index: 1000;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  inset-inline-end: 20px;
 }
 
 .notification {
@@ -86,7 +86,7 @@ const close = (id: number) => manager.remove(id);
   flex: 1;
   min-width: 0;
   padding-top: 2px;
-  text-align: left;
+  text-align: start;
 }
 
 .title {
@@ -135,13 +135,13 @@ const close = (id: number) => manager.remove(id);
 .progress-bar {
   position: absolute;
   bottom: 0;
-  left: 0;
   width: 100%;
   height: 3px;
   background: currentcolor;
   opacity: 0.3;
   transform-origin: left;
   animation: shrink linear forwards;
+  inset-inline-start: 0;
 }
 
 @keyframes shrink {
@@ -151,6 +151,18 @@ const close = (id: number) => manager.remove(id);
 
   to {
     transform: scaleX(0);
+  }
+}
+
+/* Mirror the slide-in and the countdown bar in right-to-left languages */
+[dir='rtl'] {
+  .progress-bar {
+    transform-origin: right;
+  }
+
+  .notification-slide-enter-from,
+  .notification-slide-leave-to {
+    transform: translateX(-100%);
   }
 }
 

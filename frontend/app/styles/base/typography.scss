@@ -81,8 +81,8 @@ hr {
 
 blockquote {
 	padding: 0 15px;
-	border-left: 4px solid var(--primary);
 	border-radius: var(--radius-xs);
+	border-inline-start: 4px solid var(--primary);
 
 	> :first-child {
 		margin-top: 0;

@@ -153,7 +153,7 @@ async function action(name: string) {
   font: inherit;
   font-size: 13px;
   color: var(--text-body);
-  text-align: left;
+  text-align: start;
   background: none;
   cursor: pointer;
   transition: background 0.1s;
@@ -163,11 +163,11 @@ async function action(name: string) {
   }
 
   kbd {
-    margin-left: auto;
     padding: 2px 5px;
     font-size: 10px;
     color: var(--text-secondary);
     background: var(--surface-raised);
+    margin-inline-start: auto;
   }
 
   &.delete {

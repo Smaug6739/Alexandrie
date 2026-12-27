@@ -333,7 +333,7 @@ button.value {
   padding: 0;
   border: none;
   font-size: 0.9rem;
-  text-align: left;
+  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;

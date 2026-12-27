@@ -133,7 +133,7 @@ h2 {
   font-size: 1rem;
   font-weight: 600;
   color: var(--text-body);
-  text-align: left;
+  text-align: start;
   background: none;
   cursor: pointer;
   transition: color $transition-fast ease;

@@ -126,13 +126,13 @@ footer {
 }
 
 .right {
-  margin-left: auto;
-  text-align: right;
+  text-align: end;
+  margin-inline-start: auto;
 }
 
 .left {
-  margin-right: auto;
-  text-align: left;
+  text-align: start;
+  margin-inline-end: auto;
 }
 
 .footer-top-row {

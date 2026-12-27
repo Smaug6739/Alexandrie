@@ -194,12 +194,12 @@ const handleDictImport = async (e: Event) => {
   }
 
   .count {
-    margin-left: 0.5rem;
     padding: 0.15rem 0.5rem;
     border-radius: 999px;
     font-size: 0.75rem;
     color: var(--text-secondary);
     background: var(--surface-transparent);
+    margin-inline-start: 0.5rem;
   }
 
   code {
@@ -231,7 +231,6 @@ const handleDictImport = async (e: Event) => {
 .dropdown-menu {
   position: absolute;
   top: 100%;
-  left: 0;
   z-index: 100;
   min-width: 160px;
   margin-top: 0.25rem;
@@ -240,6 +239,7 @@ const handleDictImport = async (e: Event) => {
   border-radius: var(--radius-md);
   background: var(--surface-base);
   box-shadow: var(--shadow-md);
+  inset-inline-start: 0;
 
   button {
     display: flex;
@@ -251,7 +251,7 @@ const handleDictImport = async (e: Event) => {
     border-radius: var(--radius-sm);
     font-size: 0.85rem;
     color: var(--text-body);
-    text-align: left;
+    text-align: start;
     background: none;
     cursor: pointer;
 
@@ -284,13 +284,13 @@ const handleDictImport = async (e: Event) => {
 
 .separator {
   height: 32px;
-  margin-left: 4px;
-  border-left: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border);
+  margin-inline-start: 4px;
 }
 
 .action-btn {
-  margin-right: 10px;
   cursor: pointer;
+  margin-inline-end: 10px;
 
   &:hover {
     opacity: 0.7;

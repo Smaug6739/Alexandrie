@@ -149,7 +149,7 @@ async function action(name: string) {
   font: inherit;
   font-size: 13px;
   color: var(--text-body);
-  text-align: left;
+  text-align: start;
   background: none;
   cursor: pointer;
   transition: background 0.1s;

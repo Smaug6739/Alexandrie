@@ -30,19 +30,19 @@
 }
 
 .parent-icon {
-	margin-right: 10px;
 	padding: 6px;
 	border-radius: var(--radius-sm);
+	margin-inline-end: 10px;
 }
 
 // Mark
 .bubble {
 	position: absolute;
 	top: 4px;
-	right: 4px;
 	width: 10px;
 	height: 10px;
 	border: 3px solid var(--primary);
 	border-radius: 50%;
 	background: var(--primary-bg);
+	inset-inline-end: 4px;
 }
