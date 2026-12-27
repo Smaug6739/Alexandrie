@@ -28,9 +28,9 @@ defineEmits(['edit', 'delete']);
 <style scoped lang="scss">
 .tree-node {
   position: relative;
-  margin-left: 20px;
-  padding-left: 12px;
-  border-left: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border);
+  margin-inline-start: 20px;
+  padding-inline-start: 12px;
 }
 
 .tree-content {
@@ -44,11 +44,11 @@ defineEmits(['edit', 'delete']);
 .tree-content::before {
   position: absolute;
   top: 50%;
-  left: -12px;
   width: 12px;
   height: 1px;
   background-color: var(--border);
   content: '';
+  inset-inline-start: -12px;
 }
 
 .tree-label {
@@ -58,7 +58,7 @@ defineEmits(['edit', 'delete']);
   font-size: 14px;
 
   span {
-    margin-left: 4px;
+    margin-inline-start: 4px;
   }
 }
 
@@ -73,7 +73,7 @@ defineEmits(['edit', 'delete']);
 }
 
 .icon {
-  margin-right: 2px;
+  margin-inline-end: 2px;
 
   &:deep(svg) {
     width: 20px;

@@ -235,8 +235,6 @@ input {
 .tag-suggestions {
   position: absolute;
   top: 100%;
-  right: 40px;
-  left: 0;
   z-index: 10;
   max-height: 150px;
   margin-top: 2px;
@@ -244,6 +242,7 @@ input {
   border-radius: var(--radius-xs);
   background: var(--surface-base);
   box-shadow: var(--shadow-md);
+  inset-inline: 0 40px;
   overflow-y: auto;
 }
 

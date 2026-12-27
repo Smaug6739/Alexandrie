@@ -39,7 +39,7 @@
   display: inline-block;
   width: 80px;
   height: 20px;
-  margin-right: 6px;
+  margin-inline-end: 6px;
 }
 
 .skeleton-tag.short {

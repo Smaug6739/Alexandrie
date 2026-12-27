@@ -32,7 +32,7 @@
     </section>
 
     <section class="content">
-      <AppBtnIcon icon="edit" style="position: absolute; top: 1rem; right: 1rem" @click="router.push(editLink)" />
+      <AppBtnIcon icon="edit" style="position: absolute; top: 1rem; inset-inline-end: 1rem" @click="router.push(editLink)" />
       <NodeDocumentContentCompiled v-if="team.content_compiled" :node="team" />
       <NoContent v-else :title="t('teams.overview.homepageNoContentTitle')" :description="t('teams.overview.homepageNoContent')">
         <NuxtLink :to="editLink">

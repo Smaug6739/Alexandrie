@@ -104,9 +104,9 @@ onUnmounted(() => document.removeEventListener('keydown', handleKeydown));
 .close-btn {
   position: absolute;
   top: 1rem;
-  right: 0;
   z-index: 1000;
   background: none;
+  inset-inline-end: 0;
 }
 
 .modal {
@@ -125,10 +125,10 @@ onUnmounted(() => document.removeEventListener('keydown', handleKeydown));
 .modal-pos {
   position: fixed;
   top: 0;
-  left: 0;
   display: flex;
   width: 100vw;
   height: 100vh;
+  inset-inline-start: 0;
 }
 
 @media screen and (width <= 600px) {
@@ -142,7 +142,7 @@ onUnmounted(() => document.removeEventListener('keydown', handleKeydown));
 
   .close-btn {
     top: 0.5rem;
-    right: 0.5rem;
+    inset-inline-end: 0.5rem;
   }
 }
 </style>

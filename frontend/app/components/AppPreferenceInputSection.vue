@@ -133,7 +133,7 @@ h3 {
 
 .entry {
   max-width: 400px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .group-checkbox {

@@ -184,9 +184,9 @@ h3 {
 
   ul {
     margin: 0.5rem 0;
-    padding-left: 1.25rem;
     font-size: 0.8rem;
     color: var(--text-secondary);
+    padding-inline-start: 1.25rem;
 
     li {
       margin: 0.2rem 0;

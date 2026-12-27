@@ -275,12 +275,12 @@ const actionTools = computed<ToolItem[]>(() => [{ name: t('markdown.toolbar.prev
   /* Fix clipping for the very first button (Bold) */
   .toolbar-group:first-of-type .group-buttons &:first-child {
     .tooltip {
-      left: 0;
       transform: translateY(-4px);
+      inset-inline-start: 0;
 
       &::before {
-        left: 9px;
         transform: none;
+        inset-inline-start: 9px;
       }
     }
 
@@ -348,10 +348,10 @@ const actionTools = computed<ToolItem[]>(() => [{ name: t('markdown.toolbar.prev
     position: absolute;
     top: -4px;
     left: 50%;
-    border-right: 5px solid transparent;
     border-bottom: 5px solid var(--text-inverse);
-    border-left: 5px solid transparent;
     transform: translateX(-50%);
+    border-inline-end: 5px solid transparent;
+    border-inline-start: 5px solid transparent;
     content: '';
   }
 
@@ -374,7 +374,7 @@ const actionTools = computed<ToolItem[]>(() => [{ name: t('markdown.toolbar.prev
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .stats-badge {
@@ -425,14 +425,12 @@ const actionTools = computed<ToolItem[]>(() => [{ name: t('markdown.toolbar.prev
   /* Fix clipping for right-aligned buttons */
   .toolbar-btn {
     .tooltip {
-      right: 0;
-      left: auto;
       transform: translateY(-4px);
+      inset-inline: auto 0;
 
       &::before {
-        right: 9px;
-        left: auto;
         transform: none;
+        inset-inline: auto 9px;
       }
     }
 

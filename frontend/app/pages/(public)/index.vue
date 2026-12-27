@@ -196,29 +196,29 @@ main {
 
 .orb-1 {
   top: -80px;
-  left: -60px;
   width: 320px;
   height: 320px;
   background: #fff;
   opacity: 0.15;
+  inset-inline-start: -60px;
 }
 
 .orb-2 {
-  right: 10%;
   bottom: -40px;
   width: 240px;
   height: 240px;
   background: #9aa5ff;
   opacity: 0.25;
+  inset-inline-end: 10%;
 }
 
 .orb-3 {
   top: 20%;
-  right: -60px;
   width: 180px;
   height: 180px;
   background: #ffd6a5;
   opacity: 0.2;
+  inset-inline-end: -60px;
 }
 
 .grid {

@@ -265,7 +265,7 @@ onUnmounted(() => {
 
 .options-section {
   padding: 1rem;
-  text-align: left;
+  text-align: start;
 
   h3 {
     margin-bottom: 1rem;
@@ -361,7 +361,7 @@ onUnmounted(() => {
   padding: 0.75rem;
   border-radius: var(--radius-sm);
   color: var(--error);
-  text-align: left;
+  text-align: start;
   background: var(--error-bg);
 }
 

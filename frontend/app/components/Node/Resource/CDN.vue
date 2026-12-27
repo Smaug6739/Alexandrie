@@ -56,8 +56,8 @@
           </div>
         </template>
         <template #action="{ cell }">
-          <NuxtLink :href="`/dashboard/cdn/${(cell?.data as Node).id}/preview`" style="margin-right: 10px"><Icon name="view" /> </NuxtLink>
-          <NuxtLink :to="`/dashboard/cdn/${(cell?.data as Node).id}`"><Icon name="edit" style="margin-right: 10px" /></NuxtLink>
+          <NuxtLink :href="`/dashboard/cdn/${(cell?.data as Node).id}/preview`" style="margin-inline-end: 10px"><Icon name="view" /> </NuxtLink>
+          <NuxtLink :to="`/dashboard/cdn/${(cell?.data as Node).id}`"><Icon name="edit" style="margin-inline-end: 10px" /></NuxtLink>
           <span @click="() => deleteResource(cell?.data as Node)"><Icon name="delete" /></span>
         </template>
       </DataTable>
@@ -317,7 +317,7 @@ onUnmounted(() => {
     font-size: 13px;
     font-weight: 500;
     color: var(--text-secondary);
-    text-align: right;
+    text-align: end;
   }
 }
 
@@ -399,8 +399,8 @@ onUnmounted(() => {
 
 .divider {
   height: 32px;
-  margin-left: 4px;
-  border-left: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border);
+  margin-inline-start: 4px;
 }
 
 .resources-list {

@@ -65,6 +65,10 @@ watch(
       border-color: var(--primary);
       background: #fff;
       transform: translateX(20px);
+
+      [dir='rtl'] & {
+        transform: translateX(-20px);
+      }
     }
   }
 }

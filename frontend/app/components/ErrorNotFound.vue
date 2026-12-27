@@ -128,13 +128,13 @@
 .book-pages {
   position: absolute;
   top: 5px;
-  right: -8px;
   width: 112px;
   height: 145px;
   border-radius: 5px 9px 9px 5px;
   background: #e8e4f4;
   box-shadow: 4px 4px 0 #d3cce6;
   transform: skewY(3deg);
+  inset-inline-end: -8px;
 }
 
 .book-page {
@@ -222,22 +222,22 @@
 
 .symbol-star {
   top: 20px;
-  right: 37px;
   font-size: 27px;
   animation: symbol-float 3s ease-in-out infinite;
+  inset-inline-end: 37px;
 }
 
 .symbol-plus {
   top: 65px;
-  left: 28px;
   font-size: 28px;
   animation: symbol-float 4s ease-in-out infinite reverse;
+  inset-inline-start: 28px;
 }
 
 .symbol-dot {
-  right: 25px;
   bottom: 40px;
   font-size: 45px;
+  inset-inline-end: 25px;
 }
 
 .floating-page {
@@ -256,20 +256,20 @@
 
 .page-one {
   top: 40px;
-  left: 15px;
   width: 44px;
   height: 54px;
   transform: rotate(-17deg);
   animation: symbol-float 3.5s ease-in-out infinite;
+  inset-inline-start: 15px;
 }
 
 .page-two {
-  right: 10px;
   bottom: 25px;
   width: 38px;
   height: 46px;
   transform: rotate(14deg);
   animation: symbol-float 4s ease-in-out infinite reverse;
+  inset-inline-end: 10px;
 }
 
 @keyframes book-float {

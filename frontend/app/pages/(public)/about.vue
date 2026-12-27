@@ -212,7 +212,7 @@ main {
 .feature-list {
   margin-top: 2rem;
   padding: 0;
-  text-align: left;
+  text-align: start;
   list-style: none;
 }
 

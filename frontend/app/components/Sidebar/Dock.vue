@@ -50,8 +50,8 @@ function closeDock() {
   flex-direction: column;
   gap: 15px;
   padding: 1rem 0.3rem;
-  border-right: 1px solid var(--border);
   background-color: var(--surface-raised-light);
+  border-inline-end: 1px solid var(--border);
 }
 
 a {

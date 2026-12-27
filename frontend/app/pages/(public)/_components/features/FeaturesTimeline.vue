@@ -253,7 +253,6 @@ section {
     .close-btn {
       position: absolute;
       top: 10px;
-      right: 15px;
       border: none;
       font-size: 2rem;
       line-height: 1;
@@ -261,6 +260,7 @@ section {
       background: transparent;
       cursor: pointer;
       transition: transform $transition-base ease;
+      inset-inline-end: 15px;
 
       &:hover {
         transform: scale(1.2);
@@ -302,7 +302,7 @@ section {
 @media (width <= 900px) {
   .timeline {
     .timeline-line {
-      left: 12px;
+      inset-inline-start: 12px;
     }
 
     .timeline-item,
@@ -336,7 +336,7 @@ section {
 
     .timeline-item {
       margin-bottom: 2rem;
-      padding-left: 0;
+      padding-inline-start: 0;
 
       .timeline-content {
         gap: 0.75rem;

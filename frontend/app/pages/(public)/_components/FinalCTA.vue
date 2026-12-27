@@ -129,18 +129,18 @@
 
 .glow-1 {
   top: -100px;
-  right: -100px;
   width: 400px;
   height: 400px;
   background: rgb(255 255 255 / 20%);
+  inset-inline-end: -100px;
 }
 
 .glow-2 {
   bottom: -100px;
-  left: -100px;
   width: 300px;
   height: 300px;
   background: rgb(236 72 153 / 30%);
+  inset-inline-start: -100px;
 }
 
 // Content
@@ -297,7 +297,7 @@
 
 .discord-text {
   flex: 1;
-  text-align: left;
+  text-align: start;
 }
 
 .discord-title {

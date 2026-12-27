@@ -100,7 +100,6 @@ const docCount = computed(() => {
 .glow-ambiance {
   position: absolute;
   top: -20%;
-  right: -20%;
   z-index: 0;
   width: 60%;
   height: 60%;
@@ -110,6 +109,7 @@ const docCount = computed(() => {
     opacity $transition-base ease,
     transform $transition-base ease;
   filter: blur(30px);
+  inset-inline-end: -20%;
   pointer-events: none;
 }
 
@@ -145,13 +145,13 @@ const docCount = computed(() => {
   .status-dot {
     position: absolute;
     top: -1px;
-    right: -1px;
     width: 8px;
     height: 8px;
     border: 2px solid var(--surface-base);
     border-radius: 50%;
     background: var(--primary);
     transition: box-shadow $transition-fast ease;
+    inset-inline-end: -1px;
 
     .workspace-tile:hover & {
       border-color: var(--surface-raised);
@@ -222,24 +222,24 @@ const docCount = computed(() => {
   .pill {
     position: relative;
     max-width: 100px;
-    padding-left: 0.5rem;
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--text-secondary);
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
+    padding-inline-start: 0.5rem;
 
     &::before {
       position: absolute;
       top: 50%;
-      left: 0;
       width: 4px;
       height: 4px;
       border-radius: 50%;
       background: var(--border);
       transform: translateY(-50%);
       content: '';
+      inset-inline-start: 0;
     }
   }
 

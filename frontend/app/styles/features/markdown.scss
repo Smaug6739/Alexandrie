@@ -8,35 +8,35 @@
 
 	&:has(.blue) {
 		padding: 10px;
-		border-left: 4px solid var(--blue);
+		border-inline-start: 4px solid var(--blue);
 	}
 
 	&:has(.red) {
-		border-left: 4px solid var(--red);
+		border-inline-start: 4px solid var(--red);
 	}
 
 	&:has(.yellow) {
-		border-left: 4px solid var(--yellow);
+		border-inline-start: 4px solid var(--yellow);
 	}
 
 	&:has(.orange) {
-		border-left: 4px solid var(--orange);
+		border-inline-start: 4px solid var(--orange);
 	}
 
 	&:has(.teal) {
-		border-left: 4px solid var(--teal);
 		background-color: var(--surface-raised);
+		border-inline-start: 4px solid var(--teal);
 	}
 
 	.svg-icon {
 		display: inline-block;
 		box-sizing: border-box;
-		margin-right: 8px;
 		font-size: 16px;
 		color: var(--blue);
 		vertical-align: text-bottom;
 		color-scheme: dark;
 		fill: var(--blue);
+		margin-inline-end: 8px;
 		overflow: visible;
 		overflow-wrap: break-word
 	}
@@ -129,7 +129,7 @@
 
 .checkbox-container input[type="checkbox"] {
 	width: unset;
-	margin-right: 8px;
+	margin-inline-end: 8px;
 }
 
 .checkbox-container span {
@@ -174,7 +174,6 @@
 .code-copy-btn {
 	position: absolute;
 	top: 20px;
-	right: 8px;
 	z-index: 5;
 	display: inline-flex;
 	justify-content: center;
@@ -189,6 +188,7 @@
 	cursor: pointer;
 	transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 	backdrop-filter: blur(4px);
+	inset-inline-end: 8px;
 }
 
 .code-copy-btn:hover {
@@ -348,4 +348,11 @@
 	background-color: var(--primary);
 	cursor: help;
 	user-select: none;
+}
+
+// Code, formulas and the Markdown source stay left-to-right in right-to-left languages
+html[dir="rtl"] :is(pre, code, .katex, .cm-editor) {
+	text-align: start;
+	direction: ltr;
+	unicode-bidi: isolate;
 }

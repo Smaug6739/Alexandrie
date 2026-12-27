@@ -306,7 +306,6 @@ onUnmounted(() => {
 .color-picker {
   position: absolute;
   top: 100%;
-  left: 0;
   z-index: 10;
   display: flex;
   flex-wrap: wrap;
@@ -317,6 +316,7 @@ onUnmounted(() => {
   border-radius: var(--radius-md);
   background: var(--surface-base);
   box-shadow: var(--shadow-sm-md);
+  inset-inline-start: 0;
 }
 
 .color-option {

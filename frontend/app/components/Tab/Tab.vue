@@ -114,11 +114,11 @@ const closeTab = (path: string): void => {
       &::after {
         position: absolute;
         bottom: -1px;
-        left: 0;
         width: 100%;
         height: 2px;
         background: var(--primary);
         content: '';
+        inset-inline-start: 0;
       }
     }
   }
@@ -130,7 +130,6 @@ const closeTab = (path: string): void => {
     align-items: center;
     width: 1.9rem;
     height: 1.9rem;
-    margin-left: 0.25rem;
     border-radius: 8px;
     background: transparent;
     cursor: pointer;
@@ -138,6 +137,7 @@ const closeTab = (path: string): void => {
       background 0.2s ease,
       color 0.2s ease,
       opacity 0.2s ease;
+    margin-inline-start: 0.25rem;
 
     &:hover {
       background: var(--primary-bg);

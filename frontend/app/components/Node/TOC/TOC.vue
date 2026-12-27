@@ -183,8 +183,8 @@ function updateActiveHeader() {
 /* TOC */
 .toc-wrapper {
   position: relative;
-  padding-left: 12px;
-  border-left: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border);
+  padding-inline-start: 12px;
 }
 
 .toc-tree {
@@ -213,11 +213,11 @@ function updateActiveHeader() {
 
 .active-marker {
   position: absolute;
-  left: -1px;
   width: 1px;
   height: 18px;
   background-color: var(--primary);
   transition: top 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  inset-inline-start: -1px;
 }
 
 .empty-state {

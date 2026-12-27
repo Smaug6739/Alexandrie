@@ -116,7 +116,6 @@ const updateUser = async () => {
 .remove-avatar-btn {
   position: absolute;
   top: 0;
-  right: 0;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -129,6 +128,7 @@ const updateUser = async () => {
   background: var(--surface-raised);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
+  inset-inline-end: 0;
 
   :deep(svg) {
     width: 14px;

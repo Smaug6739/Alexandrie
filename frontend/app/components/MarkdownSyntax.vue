@@ -304,7 +304,7 @@ This is a text with a note[^1] and another[^ref].
             >.
           </p>
           <section class="footnotes">
-            <ol style="margin: 0; padding-left: 1.5rem">
+            <ol style="margin: 0; padding-inline-start: 1.5rem">
               <li>First footnote <a href="#fnref-1" class="footnote-backref">↩</a></li>
               <li>Second footnote with text identifier <a href="#fnref-ref" class="footnote-backref">↩</a></li>
             </ol>

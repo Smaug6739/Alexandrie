@@ -133,7 +133,7 @@ onUnmounted(() => {
   padding: 1.25rem;
   border: 1px solid var(--border);
   border-radius: 16px;
-  text-align: left;
+  text-align: start;
   background: var(--surface-base);
   cursor: pointer;
   transition:
@@ -194,11 +194,10 @@ onUnmounted(() => {
 
 .nav-progress {
   position: absolute;
-  right: 0;
   bottom: 0;
-  left: 0;
   height: 3px;
   background: var(--border);
+  inset-inline: 0;
   overflow: hidden;
 }
 

@@ -101,13 +101,12 @@ const generateGridMarkdown = (columns: number, rows: number): string => {
   grid-template-columns: repeat(12, 1fr);
   gap: 4px;
   max-width: 350px;
-  margin-right: auto;
   margin-bottom: 16px;
-  margin-left: auto;
   padding: 4px;
   border: 2px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-base);
+  margin-inline: auto;
 }
 
 .table-row {
@@ -149,8 +148,6 @@ const generateGridMarkdown = (columns: number, rows: number): string => {
 .table-info {
   max-width: 400px;
   min-height: 20px;
-  margin-right: auto;
-  margin-left: auto;
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -158,6 +155,7 @@ const generateGridMarkdown = (columns: number, rows: number): string => {
   font-weight: 500;
   text-align: center;
   box-shadow: var(--shadow-md);
+  margin-inline: auto;
 }
 
 @media (width <= 768px) {

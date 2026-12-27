@@ -1,7 +1,7 @@
 <template>
   <div>
     <h2 class="page-title">{{ t('settings.about.title') }}</h2>
-    <IconApp width="150px" height="150px" style="float: right" />
+    <IconApp width="150px" height="150px" style="float: inline-end" />
     <p class="page-subtitle">{{ t('settings.about.subtitle') }}</p>
     <p>
       <strong>{{ t('settings.about.version') }}: {{ version }}</strong>

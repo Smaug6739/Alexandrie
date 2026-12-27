@@ -32,7 +32,8 @@ const maxWidth = 700;
 
 function resize(event: MouseEvent) {
   if (event.buttons === 0 || !isResizing.value) return stopResize();
-  const deltaX = event.pageX - startX.value;
+  const direction = document.documentElement.dir === 'rtl' ? -1 : 1;
+  const deltaX = (event.pageX - startX.value) * direction;
   let newWidth = startWidth.value + deltaX;
   if (newWidth < minWidth) newWidth = minWidth;
   else if (newWidth > maxWidth) newWidth = maxWidth;
@@ -50,11 +51,15 @@ function stopResize() {
 nav {
   position: fixed;
   top: 0;
-  left: 0;
   z-index: 100;
   height: 100%;
   transition: transform $transition-medium;
   transform: translate(-100%);
+  inset-inline-start: 0;
+}
+
+[dir='rtl'] nav:not(.open) {
+  transform: translate(100%);
 }
 
 .sidebar {
@@ -70,8 +75,8 @@ nav {
 }
 
 .open {
-  border-right: 1px solid var(--border);
   transform: translate(0);
+  border-inline-end: 1px solid var(--border);
 }
 
 .separator {

@@ -75,9 +75,9 @@ const importSingle = () => emit('importSingle');
 }
 
 .icon {
-  margin-right: 10px;
   padding: 4px;
   border-radius: var(--radius-md);
+  margin-inline-end: 10px;
 }
 
 .doc-details {

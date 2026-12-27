@@ -104,7 +104,6 @@ input {
 .password-toggle {
   position: absolute;
   top: 50%;
-  right: 8px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -117,6 +116,7 @@ input {
     background-color $transition-fast ease,
     transform $transition-fast ease;
   transform: translateY(-50%);
+  inset-inline-end: 8px;
 
   &:hover {
     background: var(--surface-transparent);

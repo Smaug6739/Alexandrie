@@ -95,10 +95,10 @@ function handleClose() {
 .banner-glow {
   position: absolute;
   top: -80px;
-  right: -80px;
   width: 260px;
   height: 260px;
   background: radial-gradient(circle, color-mix(in srgb, var(--primary) 12%, transparent), transparent 70%);
+  inset-inline-end: -80px;
   pointer-events: none;
 }
 

@@ -224,18 +224,18 @@ h1 {
 }
 
 .line-item:first-child {
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
+  border-start-end-radius: 12px;
+  border-start-start-radius: 12px;
 }
 
 .line-item:last-child {
-  border-bottom-right-radius: 12px;
-  border-bottom-left-radius: 12px;
+  border-end-end-radius: 12px;
+  border-end-start-radius: 12px;
 }
 
 @media screen and (width <= 768px) {
   .parent-icon {
-    margin-right: 0;
+    margin-inline-end: 0;
   }
 }
 </style>

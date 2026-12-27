@@ -184,7 +184,7 @@ const resetImport = () => {
     padding: 0.6rem;
     border-bottom: 1px solid var(--border);
     font-size: 0.85rem;
-    text-align: left;
+    text-align: start;
     vertical-align: top;
   }
 

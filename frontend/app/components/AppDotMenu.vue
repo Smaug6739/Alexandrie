@@ -63,7 +63,6 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', handleClickOutsi
 
 .content {
   position: absolute;
-  right: 0;
   z-index: 2;
   min-width: 270px;
   margin-top: 4px;
@@ -71,6 +70,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', handleClickOutsi
   border-radius: var(--radius-sm);
   background: var(--surface-base);
   box-shadow: var(--shadow-sm);
+  inset-inline-end: 0;
   overflow: hidden;
 }
 

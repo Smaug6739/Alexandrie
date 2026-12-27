@@ -60,7 +60,7 @@ function select() {
   border-radius: var(--radius-xs);
   font-family: $font-ui;
   font-size: 0.85rem;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
