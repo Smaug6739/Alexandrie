@@ -13,8 +13,8 @@
           <h1>{{ team.name }}</h1>
           <p class="description">{{ team.description || t('teams.noDescription') }}</p>
           <div class="meta-row">
-            <span class="meta-chip">{{ directChildren.length }} {{ t('teams.overview.directItems') }}</span>
-            <span class="meta-chip">{{ allItems.length }} {{ t('teams.overview.totalNodes') }}</span>
+            <span class="meta-chip">{{ directChildren.length }} {{ t('teams.overview.directItems', directChildren.length) }}</span>
+            <span class="meta-chip">{{ allItems.length }} {{ t('teams.overview.totalNodes', allItems.length) }}</span>
             <span class="meta-chip">Updated {{ shortDate(team.updated_timestamp) }}</span>
           </div>
         </div>

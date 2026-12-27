@@ -5,17 +5,17 @@
       <div v-if="displayStats" class="stats-badge no-tablet">
         <div class="stat-item">
           <span class="stat-value">{{ stats.words }}</span>
-          <span class="stat-label">{{ t('markdown.stats.words') }}</span>
+          <span class="stat-label">{{ t('markdown.stats.words', stats.words) }}</span>
         </div>
         <div class="stat-divider" />
         <div class="stat-item">
           <span class="stat-value">{{ stats.characters }}</span>
-          <span class="stat-label">{{ t('markdown.stats.chars') }}</span>
+          <span class="stat-label">{{ t('markdown.stats.chars', stats.characters) }}</span>
         </div>
         <div class="stat-divider" />
         <div class="stat-item">
           <span class="stat-value">{{ stats.lines }}</span>
-          <span class="stat-label">{{ t('markdown.stats.lines') }}</span>
+          <span class="stat-label">{{ t('markdown.stats.lines', stats.lines) }}</span>
         </div>
       </div>
       <AppBtnIcon nav icon="save" :tooltip="t('common.actions.save')" @click="emitAction('save')" />

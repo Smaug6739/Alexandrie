@@ -1,5 +1,5 @@
 import type en from './locales/en';
-import { russianPluralRule } from './plural-rules';
+import { arabicPluralRule, russianPluralRule } from './plural-rules';
 
 export type MessageSchema = typeof en;
 
@@ -8,6 +8,7 @@ export default defineI18nConfig(() => ({
   legacy: false,
   locale: 'en',
   pluralRules: {
+    ar: arabicPluralRule,
     ru: russianPluralRule,
   },
 }));
