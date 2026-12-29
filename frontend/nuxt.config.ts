@@ -19,6 +19,10 @@ export default defineNuxtConfig({
           rel: 'manifest',
         },
         {
+          href: '/icons/icon-192.png',
+          rel: 'apple-touch-icon',
+        },
+        {
           href: '/favicon-dark.ico',
           media: '(prefers-color-scheme: dark)',
           rel: 'icon',
