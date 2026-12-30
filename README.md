@@ -97,7 +97,6 @@ Open <http://localhost:8200> to create your primary owner account.
 For advanced local development guidelines and technical architecture details, please refer to [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ---
-
 <div align="center">
   <sub>Built with ❤️ by <a href="https://github.com/Smaug6739">Smaug6739</a> and contributors.</sub>
 </div>
