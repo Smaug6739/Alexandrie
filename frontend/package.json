@@ -16,6 +16,7 @@
     "etag": "^1.8.1",
     "fast-glob": "^3.3.3",
     "fs-extra": "^11.4.1",
+    "ical.js": "^2.2.1",
     "katex": "^0.18.11",
     "localforage": "^1.10.0",
     "markdown-it": "^15.1.1",

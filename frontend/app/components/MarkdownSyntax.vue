@@ -257,6 +257,9 @@ graph TD
         >
       </div>
 
+      <h2><Icon name="widgets" fill="var(--primary)" /> {{ t('markdown.syntax.widgets') }}</h2>
+      <MarkdownSyntaxWidgets />
+
       <!-- MATH -->
       <h2><Icon name="maths" fill="var(--primary)" /> {{ t('markdown.syntax.mathSyntax') }}</h2>
       <p>Use KaTeX for math expressions: <code>$...$</code> (inline) or <code>$$...$$</code> (block).</p>

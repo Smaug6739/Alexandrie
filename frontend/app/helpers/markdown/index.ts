@@ -17,6 +17,7 @@ import { sourceMapPlugin } from './source-map';
 import { internalLinkPlugin } from './internal-links';
 import { tooltipPlugin } from './tooltip';
 import { counterPlugin } from './counters';
+import { widgetPlugin } from './widgets';
 import { full as emojiPlugin } from 'markdown-it-emoji';
 
 const md = new MarkdownIt({ html: true, linkify: true });
@@ -45,6 +46,7 @@ md.use(html5MediaPlugin);
 md.use(svgObjectPlugin);
 md.use(internalLinkPlugin);
 md.use(sourceMapPlugin);
+md.use(widgetPlugin);
 
 export default function compile(str: string = '', resolveNode?: (id: string) => string | undefined): string {
   // Replace &lt; &gt; &amp; to < > & (to avoid markdown-it escape)

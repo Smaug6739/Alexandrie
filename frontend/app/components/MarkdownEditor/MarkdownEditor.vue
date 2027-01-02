@@ -40,7 +40,7 @@
           <div class="panel-header">
             <span class="panel-label">{{ t('common.actions.preview') }}</span>
           </div>
-          <NodeDocumentContentCompiled ref="markdownPreviewComponent" :node="document" />
+          <NodeDocumentContentCompiled ref="markdownPreviewComponent" :node="document" :edit-source="editSource" />
           <DrawioSidebar :diagrams="referencedDrawioResources" />
         </div>
       </div>
@@ -49,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import { isolateHistory } from '@codemirror/commands';
 import { EditorView } from '@codemirror/view';
 import { loadTheme } from './themes';
 import { createEditorState } from './modules/editorState';
@@ -63,6 +64,7 @@ import Toolbar from './Toolbar.vue';
 import DrawioSidebar from './DrawioSidebar.vue';
 import NodeDocumentContentCompiled from '~/components/Node/Document/ContentCompiled.vue';
 
+import type { SourceEdit } from '~/helpers/widgets/types';
 import type { Node } from '~/stores';
 
 const { t } = useI18nT();
@@ -174,6 +176,15 @@ function handleGlobalKeys(e: KeyboardEvent) {
 function handleToolbarAction(action: string, payload?: string) {
   commands.exec(action, payload);
 }
+
+function editSource(edit: SourceEdit): boolean {
+  const view = editorView.value;
+  const changes = view ? edit(view.state.doc.toString()) : null;
+  if (!view || !changes) return false;
+  view.dispatch({ changes, annotations: isolateHistory.of('full') });
+  return true;
+}
+
 // Re-sync scroll after the preview DOM updates (e.g. after typing new content)
 watch(
   () => document.value.content_compiled,

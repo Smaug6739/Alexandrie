@@ -24,6 +24,7 @@ type ServiceManager struct {
 	Backup       BackupService
 	OIDC         OIDCService
 	UserSettings UserSettingsService
+	Calendar     CalendarService
 	initialized  bool
 }
 
@@ -52,6 +53,7 @@ func (sm *ServiceManager) initializeServices(repos *repositories.RepositoryManag
 	sm.Backup = NewBackupService(repos.Node, repos.UserSettings)
 	sm.OIDC = NewOIDCService(repos.OIDCProvider, repos.User, sm.User, repos.Session, repos.Log, snowflake)
 	sm.UserSettings = NewUserSettingsService(repos.UserSettings)
+	sm.Calendar = NewCalendarService()
 	return nil
 }
 

@@ -1,7 +1,9 @@
 import ImageSelectorModal from '../ImageSelectorModal.vue';
 import GridOrganizationModal from '../GridOrganizationModal.vue';
 import ColorPickerModal from '../ColorPickerModal.vue';
+import WidgetSelectorModal from '../WidgetSelectorModal.vue';
 import DrawioEditorModal from '~/components/Node/Modals/DrawioEditor.vue';
+import { isolateHistory } from '@codemirror/commands';
 import type { EditorView } from '@codemirror/view';
 import type { Node } from '~/stores';
 
@@ -521,6 +523,10 @@ export function createCommands(params: CreateCommandsParams) {
     modals.add(new Modal(shallowRef(GridOrganizationModal), { props: { onGridSelect: handleGridSelect } }));
   }
 
+  function openWidgetSelector() {
+    modals.add(new Modal(shallowRef(WidgetSelectorModal), { props: { onWidgetSelect: handleWidgetSelect }, size: 'small' }));
+  }
+
   function openDrawioEditor() {
     const modal = new Modal(shallowRef(DrawioEditorModal), {
       props: {
@@ -560,6 +566,23 @@ export function createCommands(params: CreateCommandsParams) {
     view.focus();
   }
 
+  function handleWidgetSelect(source: string) {
+    const view = params.getView();
+    if (!view) return;
+    const line = view.state.doc.lineAt(view.state.selection.main.to);
+    const isBlankLine = !line.text.trim();
+    const from = isBlankLine ? line.from : line.to;
+    const insert = `${isBlankLine ? '' : '\n\n'}${source}\n\n`;
+    view.dispatch({
+      changes: { from, to: line.to, insert },
+      selection: { anchor: from + insert.length },
+      annotations: isolateHistory.of('full'),
+      scrollIntoView: true,
+    });
+    params.showPreview.value = true;
+    view.focus();
+  }
+
   function exec(action: string, payload?: string) {
     // Non-editor actions
     if (action === 'preview') return (params.showPreview.value = !params.showPreview.value);
@@ -572,6 +595,7 @@ export function createCommands(params: CreateCommandsParams) {
     if (action === 'image') return openImageSelector();
     if (action === 'gridOrganization') return openGridOrganization();
     if (action === 'diagram') return openDrawioEditor();
+    if (action === 'widget') return openWidgetSelector();
     if (action === 'insertText') return insertText(payload || '');
 
     const view = params.getView();

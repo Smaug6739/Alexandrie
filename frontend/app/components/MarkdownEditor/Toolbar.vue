@@ -194,6 +194,7 @@ const insertTools = computed<ToolItem[]>(() => [
   { name: t('markdown.toolbar.link'), icon: 'format/link', action: 'link', shortcut: 'Ctrl+K' },
   { name: t('markdown.toolbar.image'), icon: 'format/image', action: 'image', shortcut: 'Ctrl+Shift+I' },
   { name: t('markdown.toolbar.diagram'), icon: 'format/diagrams', action: 'diagram', shortcut: 'Ctrl+Shift+D' },
+  { name: t('markdown.toolbar.widget'), icon: 'widgets', action: 'widget' },
   { name: t('markdown.toolbar.inlineCode'), icon: 'format/code', action: 'code', shortcut: 'Ctrl+E' },
   { name: t('markdown.toolbar.codeBlock'), icon: 'format/code-block', action: 'codeBlock', shortcut: 'Ctrl+Shift+C' },
   { name: t('markdown.toolbar.color'), icon: 'format/color', action: 'openColorPicker', shortcut: 'Ctrl+Shift+O' },

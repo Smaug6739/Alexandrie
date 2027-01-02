@@ -82,6 +82,7 @@ export const DEFAULT_PREFERENCES = {
   stylesInjection: '' as string,
   stylesDocumentsInjection: '' as string,
   defaultUploadFolder: null as string | null,
+  calendarSubscriptions: {} as Record<string, string>,
 };
 
 export type Preferences = {
@@ -138,6 +139,7 @@ export const ADVANCED_KEYS: PreferenceKey[] = [
   'stylesInjection',
   'stylesDocumentsInjection',
   'defaultUploadFolder',
+  'calendarSubscriptions',
   'sortKey',
   'sortOrder',
 ];

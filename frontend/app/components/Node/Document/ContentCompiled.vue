@@ -14,12 +14,15 @@
 import compile from '~/helpers/markdown';
 import { rerenderImages } from '~/helpers/DOM';
 import { renderMermaidDiagrams } from '~/helpers/mermaid-render';
+import { applyTextChange } from '~/helpers/widgets/source';
+import type { SourceEdit } from '~/helpers/widgets/types';
 import type { Node } from '~/stores';
 
-const props = defineProps<{ node?: Partial<Node> }>();
+const props = defineProps<{ node?: Partial<Node>; readonly?: boolean; editSource?: (edit: SourceEdit) => boolean }>();
 
 const preferences = usePreferencesStore();
 const nodesStore = useNodesStore();
+const permissionsStore = useNodesPermissionsStore();
 const router = useRouter();
 const colorMode = useColorMode();
 
@@ -36,8 +39,11 @@ const rootElement = ref<HTMLElement>();
 
 defineExpose({ rootElement });
 
+let editedNodeId = '';
+
 const updateDocumentContent = debounce(() => {
-  nodesStore.update(nodesStore.nodes.get(props.node!.id!) as Node);
+  const editedNode = nodesStore.nodes.get(editedNodeId);
+  if (editedNode) nodesStore.update(editedNode);
 }, 1000);
 
 const updateMarkdownCheckbox = (markdown: string, indexToTarget: number, shouldCheck: boolean): string => {
@@ -108,19 +114,48 @@ const handleCheckboxChange = (event: Event) => {
   const checkboxIndex = parseInt(target.getAttribute('data-checkbox-index') || '0', 10);
   const updatedMarkdown = updateMarkdownCheckbox(props.node.content, checkboxIndex, target.checked);
 
+  persistMarkdown(updatedMarkdown);
+};
+
+const persistMarkdown = (markdown: string) => {
+  if (!props.node?.id) return;
   // Recompile from the updated source rather than snapshotting the rendered DOM, so the
   // persisted HTML stays reusable (fresh diagram placeholders, resolved internal links).
   nodesStore.nodes.set(
-    props.node.id!,
+    props.node.id,
     {
       ...props.node,
-      content: updatedMarkdown,
-      content_compiled: compile(updatedMarkdown, id => nodesStore.getById(id)?.name),
+      content: markdown,
+      content_compiled: compile(markdown, id => nodesStore.getById(id)?.name),
     } as Node,
     true,
   );
+  editedNodeId = props.node.id;
   updateDocumentContent();
 };
+
+const canEditWidgets = computed(() => {
+  if (props.readonly || !props.node) return false;
+  if (props.editSource) return true;
+  return permissionsStore.hasPermissions({ ...props.node, permissions: props.node.permissions ?? [] } as Node, 2);
+});
+
+const editNodeSource = (edit: SourceEdit): boolean => {
+  if (props.editSource) return props.editSource(edit);
+  const markdown = props.node?.content ?? '';
+  const change = edit(markdown);
+  if (!change) return false;
+  persistMarkdown(applyTextChange(markdown, change));
+  return true;
+};
+
+useNoteWidgets({
+  root: rootElement,
+  nodeId: () => props.node?.id,
+  compiled: () => props.node?.content_compiled,
+  editable: () => canEditWidgets.value,
+  editSource: editNodeSource,
+});
 
 function runMermaidRender() {
   if (!rootElement.value) return;
