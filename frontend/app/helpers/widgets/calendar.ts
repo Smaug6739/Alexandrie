@@ -1,3 +1,5 @@
+import { parseSources } from './ics/sources';
+import type { CalendarSource } from './ics/types';
 import { toRecord, toRecords, toText } from './parsing';
 import type { WidgetData } from './types';
 
@@ -12,15 +14,18 @@ export interface CalendarEvent {
 
 export interface CalendarData extends WidgetData {
   events: CalendarEvent[];
+  sources?: CalendarSource[];
 }
 
 export function parseCalendarData(raw: unknown): CalendarData {
   const data = toRecord(raw);
+  const sources = parseSources(data.sources);
   return {
     title: toText(data.title),
     events: toRecords(data.events)
       .map(event => ({ date: toText(event.date), time: toText(event.time), title: toText(event.title) }))
       .filter(event => DATE_KEY_RE.test(event.date)),
+    ...(sources.length && { sources }),
   };
 }
 

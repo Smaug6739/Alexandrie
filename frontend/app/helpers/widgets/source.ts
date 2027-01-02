@@ -1,3 +1,4 @@
+import { formatWidgetData } from './format';
 import type { SourceEdit, TextChange, WidgetData } from './types';
 
 const WIDGET_INFO_RE = /^widget:([\w-]+)$/;
@@ -17,7 +18,7 @@ export function parseWidgetInfo(info: string): string | null {
 
 export function serializeWidget(type: string, data: WidgetData, prefix = '', fence = DEFAULT_FENCE): string {
   const continuation = prefix.replace(/[^\s>]/g, ' ');
-  const body = [...JSON.stringify(data, null, 2).split('\n'), fence];
+  const body = [...formatWidgetData(data).split('\n'), fence];
   return [`${prefix}${fence}widget:${type}`, ...body.map(line => `${continuation}${line}`)].join('\n');
 }
 

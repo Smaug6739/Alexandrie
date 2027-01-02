@@ -12,6 +12,34 @@
       <span class="calendar-month">{{ monthLabel }}</span>
       <AppBtnIcon type="button" class="no-print" icon="right_arrow" display="sm" :aria-label="t('markdown.widgets.calendar.nextMonth')" @click="moveMonth(1)" />
       <AppButton type="link" small class="no-print" @click="goToToday">{{ t('time.today') }}</AppButton>
+      <AppBtnIcon
+        v-if="!readonly"
+        type="button"
+        class="calendar-manage no-print"
+        icon="import"
+        display="sm"
+        :aria-label="t('markdown.widgets.calendar.ics.manage')"
+        :title="t('markdown.widgets.calendar.ics.manage')"
+        :aria-expanded="managingSources"
+        @click="managingSources = !managingSources"
+      />
+    </div>
+
+    <div v-if="managingSources && !readonly" class="calendar-sources no-print">
+      <span class="calendar-selected">{{ t('markdown.widgets.calendar.ics.manage') }}</span>
+      <span v-if="!sources.length" class="calendar-empty">{{ t('markdown.widgets.calendar.ics.empty') }}</span>
+      <ul v-else class="calendar-source-list">
+        <CalendarSourceItem
+          v-for="source in sources"
+          :key="source.id"
+          :source="source"
+          :status="statuses[source.id]"
+          :busy="busy"
+          @refresh="refresh(source.id)"
+          @remove="remove(source.id)"
+        />
+      </ul>
+      <CalendarImport :busy="busy" :import-file="importFile" :import-url="importUrl" />
     </div>
 
     <div class="calendar-grid">
@@ -27,34 +55,40 @@
         @click="selectedKey = day.key"
       >
         {{ day.number }}
-        <span v-if="datesWithEvents.has(day.key)" class="calendar-dot" />
+        <span v-if="datesWithEvents.has(day.key) || importedDays.has(day.key)" class="calendar-dots">
+          <span v-if="datesWithEvents.has(day.key)" class="calendar-dot" />
+          <span v-if="importedDays.has(day.key)" class="calendar-dot imported" />
+        </span>
       </button>
     </div>
 
     <div class="calendar-events">
       <span class="calendar-selected">{{ selectedLabel }}</span>
-      <span v-if="!selectedEvents.length" class="calendar-empty">{{ t('markdown.widgets.calendar.noEvents') }}</span>
-      <div v-for="(event, index) in selectedEvents" :key="index" class="calendar-event">
-        <span v-if="event.time" class="calendar-time">{{ event.time }}</span>
-        <span v-if="readonly" class="calendar-title">{{ event.title }}</span>
-        <input
-          v-else
-          class="calendar-title"
-          :value="event.title"
-          :aria-label="t('markdown.widgets.calendar.event')"
-          @change="inputEvent => renameEvent(event, inputEvent)"
-          @keydown.enter="keyEvent => (keyEvent.target as HTMLElement).blur()"
-        />
-        <AppBtnIcon
-          v-if="!readonly"
-          type="button"
-          class="no-print"
-          icon="close"
-          display="sm"
-          :aria-label="t('common.actions.delete')"
-          @click="removeEvent(event)"
-        />
-      </div>
+      <span v-if="!agenda.length" class="calendar-empty">{{ t('markdown.widgets.calendar.noEvents') }}</span>
+      <template v-for="{ key, event, entry } in agenda" :key="key">
+        <CalendarImportedEvent v-if="entry" :entry="entry" :day-key="selectedKey" />
+        <div v-else-if="event" class="calendar-event">
+          <span v-if="event.time" class="calendar-time">{{ event.time }}</span>
+          <span v-if="readonly" class="calendar-title">{{ event.title }}</span>
+          <input
+            v-else
+            class="calendar-title"
+            :value="event.title"
+            :aria-label="t('markdown.widgets.calendar.event')"
+            @change="inputEvent => renameEvent(event, inputEvent)"
+            @keydown.enter="keyEvent => (keyEvent.target as HTMLElement).blur()"
+          />
+          <AppBtnIcon
+            v-if="!readonly"
+            type="button"
+            class="no-print"
+            icon="close"
+            display="sm"
+            :aria-label="t('common.actions.delete')"
+            @click="removeEvent(event)"
+          />
+        </div>
+      </template>
 
       <form v-if="!readonly" class="calendar-form no-print" @submit.prevent="addEvent">
         <input v-model="draftTime" type="time" class="calendar-time-input" :aria-label="t('markdown.widgets.calendar.time')" />
@@ -66,7 +100,18 @@
 </template>
 
 <script setup lang="ts">
+import CalendarImport from './CalendarImport.vue';
+import CalendarImportedEvent from './CalendarImportedEvent.vue';
+import CalendarSourceItem from './CalendarSource.vue';
 import { getMonthDays, sortEvents, toDateKey, type CalendarData, type CalendarEvent } from '~/helpers/widgets/calendar';
+import { getEntries, getStartTime, groupEntriesByDay, type CalendarEntry } from '~/helpers/widgets/ics/entries';
+
+interface AgendaItem {
+  key: string;
+  time: string;
+  event?: CalendarEvent;
+  entry?: CalendarEntry;
+}
 
 const props = defineProps<{ data: CalendarData; readonly: boolean }>();
 const emit = defineEmits<{ (e: 'update', data: CalendarData): void }>();
@@ -79,13 +124,31 @@ const visibleMonth = ref(new Date(today.getFullYear(), today.getMonth(), 1));
 const selectedKey = ref(todayKey);
 const draftTitle = ref('');
 const draftTime = ref('');
+const managingSources = ref(false);
+
+const { sources, statuses, busy, importFile, importUrl, refresh, remove } = useCalendarSources({
+  data: () => props.data,
+  editable: () => !props.readonly,
+  update: data => emit('update', data),
+});
 
 const monthDays = computed(() => getMonthDays(visibleMonth.value.getFullYear(), visibleMonth.value.getMonth()));
 const monthLabel = computed(() => visibleMonth.value.toLocaleDateString(locale.value, { month: 'long', year: 'numeric' }));
 const weekdays = computed(() => monthDays.value.slice(0, 7).map(day => day.toLocaleDateString(locale.value, { weekday: 'short' })));
-const selectedLabel = computed(() => formatLongDate(new Date(`${selectedKey.value}T00:00:00`)));
+const selectedDate = computed(() => new Date(`${selectedKey.value}T00:00:00`));
+const selectedLabel = computed(() => formatLongDate(selectedDate.value));
 const datesWithEvents = computed(() => new Set(props.data.events.map(event => event.date)));
 const selectedEvents = computed(() => sortEvents(props.data.events.filter(event => event.date === selectedKey.value)));
+
+const importedEntries = computed(() => getEntries(sources.value));
+const importedDays = computed(() => groupEntriesByDay(importedEntries.value, monthDays.value[0]!, monthDays.value.at(-1)!));
+const selectedEntries = computed(() => groupEntriesByDay(importedEntries.value, selectedDate.value, selectedDate.value).get(selectedKey.value) ?? []);
+const agenda = computed<AgendaItem[]>(() =>
+  [
+    ...selectedEvents.value.map((event, index) => ({ key: String(index), time: event.time, event })),
+    ...selectedEntries.value.map(entry => ({ key: entry.key, time: getStartTime(entry, selectedKey.value), entry })),
+  ].sort((a, b) => a.time.localeCompare(b.time)),
+);
 
 const days = computed(() =>
   monthDays.value.map(day => ({
@@ -185,15 +248,47 @@ function renameEvent(target: CalendarEvent, inputEvent: Event) {
   }
 }
 
-.calendar-dot {
+.calendar-dots {
   position: absolute;
   bottom: 4px;
   left: 50%;
+  display: flex;
+  gap: 2px;
+  transform: translateX(-50%);
+}
+
+.calendar-dot {
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: var(--primary);
-  transform: translateX(-50%);
+
+  &.imported {
+    background: var(--green);
+  }
+}
+
+.calendar-manage {
+  margin-left: auto;
+}
+
+.calendar-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.calendar-source-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .calendar-events {

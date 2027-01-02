@@ -59,6 +59,7 @@ const guides: Record<string, WidgetGuide> = {
     fields: [
       { name: 'title', description: 'name displayed at the top of the widget' },
       { name: 'events', description: 'list of events, each with a "date" (YYYY-MM-DD), an optional "time" (HH:MM) and a "title"' },
+      { name: 'sources', description: 'calendars imported from an iCalendar file or link (.ics), managed with the import button of the calendar' },
     ],
     example: {
       title: 'Team schedule',
